@@ -16,6 +16,8 @@ const settings = { Username: '', Password: '', intervall: 30000 },
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 let isConnected = false;
 let timer = null;
+let discoveryTimer = null;
+let discoveryAttempt = 0;
 
 // power fields that are split into a positive consumption and delivery state
 const POWER_SPLIT = {
@@ -68,8 +70,8 @@ class Discovergy extends utils.Adapter {
         // Check if credentials are not empty and decrypt stored password
         if (settings.Username !== '' && settings.Password !== '') {
             this.api = new InexogyApi({ username: settings.Username, password: settings.Password });
-            // Make a call to Discovergy API and get a list of all meters
-            await this.discoverMeters();
+            // Make a call to Discovergy API and get a list of all meters, retry if it fails
+            await this.startDiscovery();
 
             // });
         } else {
@@ -104,7 +106,29 @@ class Discovergy extends utils.Adapter {
     }
 
     /**
+     * Run the meter discovery; if it fails, retry with increasing delay (1, 5, 15, 30 minutes, then every 30 minutes).
+     */
+    async startDiscovery() {
+        discoveryTimer = null;
+        const result = await this.discoverMeters();
+        if (result.ok) {
+            discoveryAttempt = 0;
+            return;
+        }
+        let delayMinutes = helpers.retryDelayMinutes(discoveryAttempt);
+        if (result.status === 401 || result.status === 403) {
+            // wrong credentials will not heal by themselves, do not hammer the API
+            delayMinutes = Math.max(delayMinutes, 30);
+        }
+        discoveryAttempt++;
+        this.log.warn(`Meter discovery failed, next try in ${delayMinutes} minute(s)`);
+        discoveryTimer = this.setTimeout(() => this.startDiscovery(), delayMinutes * 60000);
+    }
+
+    /**
      * Get all meters connected to the inexogy account, create their objects and start polling.
+     *
+     * @returns {Promise<{ok: boolean, status?: number}>} whether the meter list could be read
      */
     async discoverMeters() {
         let meters;
@@ -114,7 +138,10 @@ class Discovergy extends utils.Adapter {
             this.logApiError('meter discovery', error);
             this.setState('info.connection', false, true);
             isConnected = false;
-            return;
+            return {
+                ok: false,
+                status: error instanceof ApiError ? /** @type {ApiError} */ (error).status : undefined,
+            };
         }
 
         // We got a response, API is reachable
@@ -123,7 +150,12 @@ class Discovergy extends utils.Adapter {
         this.log.debug(JSON.stringify(meters));
 
         for (const meter of Object.values(meters)) {
-            await this.initMeter(meter);
+            try {
+                await this.initMeter(meter);
+            } catch (error) {
+                // one broken meter must not block the others
+                this.log.error(`[meter ${meter && meter.serialNumber}] Could not create objects: ${error}`);
+            }
         }
 
         this.log.info('All meters associated to your account discovered, initialise meters');
@@ -131,12 +163,13 @@ class Discovergy extends utils.Adapter {
 
         if (Object.keys(this.allMeters).length === 0) {
             this.log.warn('No active meter found in your inexogy account, nothing to poll');
-            return;
+            return { ok: true };
         }
 
         await this.dataPolling();
 
         this.log.info(`All meters initialized, polling data every ${settings.intervall / 1000} seconds`);
+        return { ok: true };
     }
 
     /**
@@ -402,6 +435,10 @@ class Discovergy extends utils.Adapter {
             if (timer) {
                 this.clearTimeout(timer);
                 timer = null;
+            }
+            if (discoveryTimer) {
+                this.clearTimeout(discoveryTimer);
+                discoveryTimer = null;
             }
             callback();
         } catch {
