@@ -23,6 +23,7 @@ let discoveryAttempt = 0;
 // power fields that are split into a positive consumption and delivery state
 const POWER_SPLIT = {
     power: { consumption: 'Power_Consumption', delivery: 'Power_Delivery' },
+    // power1..3 are the phases L1..L3; the IDs keep the historical name "T" (tariff) for compatibility
     power1: { consumption: 'Power_T1_Consumption', delivery: 'Power_T1_Delivery' },
     power2: { consumption: 'Power_T2_Consumption', delivery: 'Power_T2_Delivery' },
     power3: { consumption: 'Power_T3_Consumption', delivery: 'Power_T3_Delivery' },
