@@ -75,7 +75,7 @@ class Discovergy extends utils.Adapter {
         //ToDo: Change to lib
         // Check if credentials are not empty and decrypt stored password
         if (settings.Username !== '' && settings.Password !== '') {
-            this.api = new InexogyApi({ username: settings.Username, password: settings.Password });
+            this.api = new InexogyApi({ username: settings.Username, password: settings.Password, log: this.log });
             // Make a call to Discovergy API and get a list of all meters, retry if it fails
             await this.startDiscovery();
 
