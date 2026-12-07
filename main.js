@@ -233,7 +233,14 @@ class Discovergy extends utils.Adapter {
     async dataPolling() {
         // Loop on all meter and get data
         for (const meterId in this.allMeters) {
-            await this.pollMeter(this.allMeters[meterId]);
+            const result = await this.pollMeter(this.allMeters[meterId]);
+            if (result === 'rateLimited') {
+                // inexogy allows one connection per IP, further requests in this round would be rejected as well
+                this.log.warn(
+                    `Polling round aborted after HTTP 429 (too many requests), next try in ${settings.intervall / 1000} seconds`,
+                );
+                break;
+            }
         }
 
         // New data polling at intervall time
@@ -249,6 +256,7 @@ class Discovergy extends utils.Adapter {
      * Read the last values of one meter and write them to its states.
      *
      * @param {Record<string, any>} meter meter object of the /meters endpoint
+     * @returns {Promise<'ok' | 'error' | 'rateLimited'>} result of the request
      */
     async pollMeter(meter) {
         const stateName = meter.serialNumber;
@@ -257,20 +265,25 @@ class Discovergy extends utils.Adapter {
             data = await this.api.get('last_reading', { meterId: meter.meterId });
             this.log.debug(`[doDiscovergyMeter] Data : ${JSON.stringify(data)}`);
         } catch (error) {
-            this.logApiError(`meter ${stateName}`, error);
             this.setState('info.connection', false, true);
             isConnected = false;
-            return;
+            if (error instanceof ApiError && /** @type {ApiError} */ (error).status === 429) {
+                return 'rateLimited';
+            }
+            this.logApiError(`meter ${stateName}`, error);
+            return 'error';
         }
 
         try {
             await this.writeReading(stateName, data);
             this.setState('info.connection', true, true);
             isConnected = true;
+            return 'ok';
         } catch (error) {
             this.log.error(`[meter ${stateName}] Error processing values: ${error}`);
             this.setState('info.connection', false, true);
             isConnected = false;
+            return 'error';
         }
     }
 
