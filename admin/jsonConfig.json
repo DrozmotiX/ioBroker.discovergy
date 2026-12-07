@@ -4,7 +4,7 @@
 	"items": {
 		"Username": {
 			"type": "text",
-			"label": "Your Discovergy Username",
+			"label": "E-mail address of your inexogy account",
 			"newLine": true,
 			"sm": 12,
 			"xs": 12,
@@ -14,7 +14,7 @@
 		},
 		"Password": {
 			"type": "password",
-			"label": "Password",
+			"label": "Password of your inexogy account",
 			"newLine": true,
 			"sm": 12,
 			"xs": 12,

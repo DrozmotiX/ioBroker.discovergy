@@ -1,8 +1,5 @@
 {
-    "Password": "Password",
-    "Seconds between data polling": "Seconds between data polling",
-    "Username": "Username",
-    "Your Discovergy Username": "Your Discovergy Username",
-    "discovergy adapter settings": "Adapter settings for discovergy",
-    "intervall": "Refresh intervall in second"
+    "E-mail address of your inexogy account": "E-mail address of your inexogy account",
+    "Password of your inexogy account": "Password of your inexogy account",
+    "Seconds between data polling": "Seconds between data polling"
 }

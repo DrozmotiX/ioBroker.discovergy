@@ -56,16 +56,16 @@
         "zh-cn": "第117号、第227号"
       },
       "0.5.12": {
-        "en": "Ignore meters not providing any data (like removed devices) #215",
-        "de": "Ignorieren von Zählern die keine Daten liefern (zb entfernte Geräte) #215",
-        "ru": "Игнорировать счетчики, не предоставляя никаких данных (например, удаленные устройства) #215",
-        "pt": "Ignorar medidores não fornecendo dados (como dispositivos removidos) #215",
+        "en": "Ignore meters not providing any data (like removed devices) #84",
+        "de": "Ignorieren von Zählern die keine Daten liefern (zb entfernte Geräte) #84",
+        "ru": "Игнорировать счетчики, не предоставляя никаких данных (например, удаленные устройства) #84",
+        "pt": "Ignorar medidores não fornecendo dados (como dispositivos removidos) #84",
         "nl": "Negeer meters die geen gegevens geven",
-        "fr": "Ignore les compteurs ne fournissant aucune donnée (comme les périphériques supprimés) #215",
-        "it": "Ignora i contatori non fornendo dati (come dispositivi rimossi) #215",
-        "es": "Ignorar medidores no proporcionando ningún dato (como dispositivos eliminados) #215",
+        "fr": "Ignore les compteurs ne fournissant aucune donnée (comme les périphériques supprimés) #84",
+        "it": "Ignora i contatori non fornendo dati (come dispositivi rimossi) #84",
+        "es": "Ignorar medidores no proporcionando ningún dato (como dispositivos eliminados) #84",
         "pl": "Ignore m nie dostarczając żadnych danych (np. usuniętych urządzeń)",
-        "uk": "Ignore лічильники не забезпечують ніяких даних (наприклад, видалених пристроїв) #215",
+        "uk": "Ignore лічильники не забезпечують ніяких даних (наприклад, видалених пристроїв) #84",
         "zh-cn": "Ignore满足者没有提供任何数据(例如拆除装置)"
       },
       "0.5.11": {

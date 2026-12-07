@@ -1,8 +1,5 @@
 {
-    "Password": "Пароль",
-    "Seconds between data polling": "Секунди між опитуваннями даних",
-    "Username": "Ім'я користувача",
-    "Your Discovergy Username": "Ваше ім'я користувача Discovergy",
-    "discovergy adapter settings": "Налаштування адаптера discovergy",
-    "intervall": "Інтервал оновлення в секундах"
+    "E-mail address of your inexogy account": "Адреса електронної пошти вашого облікового запису inexogy",
+    "Password of your inexogy account": "Пароль вашого облікового запису inexogy",
+    "Seconds between data polling": "Секунди між запитами даних"
 }

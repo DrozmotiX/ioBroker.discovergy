@@ -1,8 +1,5 @@
 {
-    "Password": "Optie 2 is dat niet",
-    "Seconds between data polling": "Seconden tussen het ophalen van gegevens",
-    "Username": "Optie 1 is cool",
-    "Your Discovergy Username": "Uw Discoverygy-gebruikersnaam",
-    "discovergy adapter settings": "Adapterinstellingen voor discovergy",
-    "intervall": "Vernieuw intervall in seconde"
+    "E-mail address of your inexogy account": "E-mailadres van je inexogy-account",
+    "Password of your inexogy account": "Wachtwoord van je inexogy-account",
+    "Seconds between data polling": "Seconden tussen gegevensopvragingen"
 }

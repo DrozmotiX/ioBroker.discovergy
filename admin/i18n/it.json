@@ -1,8 +1,5 @@
 {
-    "Password": "L'opzione 2 no",
-    "Seconds between data polling": "Secondi tra i polling dei dati",
-    "Username": "L'opzione 1 è cool",
-    "Your Discovergy Username": "Il tuo nome utente Discovergy",
-    "discovergy adapter settings": "Impostazioni dell'adattatore per discovergy",
-    "intervall": "Intervallo di aggiornamento al secondo"
+    "E-mail address of your inexogy account": "Indirizzo e-mail del tuo account inexogy",
+    "Password of your inexogy account": "Password del tuo account inexogy",
+    "Seconds between data polling": "Secondi tra le interrogazioni dei dati"
 }

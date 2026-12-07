@@ -1,8 +1,5 @@
 {
-    "Password": "密码",
-    "Seconds between data polling": "数据轮询间隔秒数",
-    "Username": "用户名",
-    "Your Discovergy Username": "您的发现用户名",
-    "discovergy adapter settings": "用于发现的适配器设置",
-    "intervall": "刷新间隔秒"
+    "E-mail address of your inexogy account": "您的 inexogy 账户的电子邮件地址",
+    "Password of your inexogy account": "您的 inexogy 账户的密码",
+    "Seconds between data polling": "数据轮询间隔（秒）"
 }
