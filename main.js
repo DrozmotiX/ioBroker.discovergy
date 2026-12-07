@@ -43,7 +43,6 @@ class Discovergy extends utils.Adapter {
         });
         this.allMeters = {};
         this.meterRefreshDue = false;
-        this.createdStatesDetails = {};
         this.createdObjectsDetails = {}; // Track created devices and channels
         this.on('ready', this.onReady.bind(this));
         this.on('unload', this.onUnload.bind(this));
@@ -251,63 +250,16 @@ class Discovergy extends utils.Adapter {
         }
         this.log.debug(JSON.stringify(meter));
 
-        // Create device only if not already created
-        const deviceId = meter.serialNumber;
-        const deviceCommon = {
-            name: meter.name || meter.serialNumber,
-        };
-        const deviceNative = {
-            serialNumber: meter.serialNumber,
-        };
-
-        // Always ensure device exists first
-        await this.setObjectNotExistsAsync(deviceId, {
-            type: 'device',
-            common: deviceCommon,
-            native: deviceNative,
-        });
-
-        // Check if device needs update by comparing with in-memory cache
-        if (
-            !this.createdObjectsDetails[deviceId] ||
-            JSON.stringify(this.createdObjectsDetails[deviceId]) !==
-                JSON.stringify({ common: deviceCommon, native: deviceNative })
-        ) {
-            // Device is new or has changes - update it
-            await this.extendObjectAsync(deviceId, {
-                type: 'device',
-                common: deviceCommon,
-                native: deviceNative,
-            });
-            this.createdObjectsDetails[deviceId] = { common: deviceCommon, native: deviceNative };
-        }
-
-        // Create info channel only if not already created
-        const channelId = `${meter.serialNumber}.info`;
-        const channelCommon = { name: 'info' };
-        const channelNative = {};
-
-        // Always ensure channel exists first
-        await this.setObjectNotExistsAsync(channelId, {
-            type: 'channel',
-            common: channelCommon,
-            native: channelNative,
-        });
-
-        // Check if channel needs update by comparing with in-memory cache
-        if (
-            !this.createdObjectsDetails[channelId] ||
-            JSON.stringify(this.createdObjectsDetails[channelId]) !==
-                JSON.stringify({ common: channelCommon, native: channelNative })
-        ) {
-            // Channel is new or has changes - update it
-            await this.extendObjectAsync(channelId, {
-                type: 'channel',
-                common: channelCommon,
-                native: channelNative,
-            });
-            this.createdObjectsDetails[channelId] = { common: channelCommon, native: channelNative };
-        }
+        // Device and info channel, written only if the adapter defaults changed
+        await this.ensureObject(
+            meter.serialNumber,
+            'device',
+            { name: meter.name || meter.serialNumber },
+            {
+                serialNumber: meter.serialNumber,
+            },
+        );
+        await this.ensureObject(`${meter.serialNumber}.info`, 'channel', { name: 'info' });
 
         // Create info states for the meter
         for (const infoState in meter) {
@@ -453,33 +405,7 @@ class Discovergy extends utils.Adapter {
         common.unit = stateAttr[name] !== undefined ? stateAttr[name].unit || '' : '';
         common.write = stateAttr[name] !== undefined ? stateAttr[name].write || false : false;
 
-        // Always ensure state exists first
-        await this.setObjectNotExistsAsync(stateName, {
-            type: 'state',
-            common,
-        });
-
-        // Check if state needs update by comparing with in-memory cache
-        if (
-            !this.createdStatesDetails[stateName] ||
-            (this.createdStatesDetails[stateName] &&
-                (common.name !== this.createdStatesDetails[stateName].name ||
-                    common.type !== this.createdStatesDetails[stateName].type ||
-                    common.role !== this.createdStatesDetails[stateName].role ||
-                    common.read !== this.createdStatesDetails[stateName].read ||
-                    common.unit !== this.createdStatesDetails[stateName].unit ||
-                    common.write !== this.createdStatesDetails[stateName].write))
-        ) {
-            this.log.debug(`State attribute has changed: ${stateName}`);
-            // State is new or has changes - update it
-            await this.extendObjectAsync(stateName, {
-                type: 'state',
-                common,
-            });
-        }
-
-        // Store current object definition to memory
-        this.createdStatesDetails[stateName] = common;
+        await this.ensureObject(stateName, 'state', common);
 
         // Handle calculation factor and set state
         if (!stateAttr[name] || !stateAttr[name].factor) {
@@ -488,6 +414,41 @@ class Discovergy extends utils.Adapter {
             const calcValue = value / stateAttr[name].factor;
             this.setState(stateName, { val: calcValue, ack: true });
         }
+    }
+
+    /**
+     * Create an object or update it, without overwriting changes made by the user.
+     *
+     * The adapter keeps the defaults it wrote last in native.adapterDefaults. A property is only written
+     * if the adapter default changed since then (or, for objects of older versions, if it differs).
+     * Changes of the user (name, role, unit, write flag ...) therefore stay.
+     *
+     * @param {string} id object ID without namespace
+     * @param {'device' | 'channel' | 'state'} type object type
+     * @param {Record<string, any>} defaults common properties the adapter wants to set
+     * @param {Record<string, any>} [native] additional native properties
+     */
+    async ensureObject(id, type, defaults, native = {}) {
+        const signature = JSON.stringify({ defaults, native });
+        if (this.createdObjectsDetails[id] === signature) {
+            return;
+        }
+
+        const obj = await this.getObjectAsync(id);
+        if (!obj) {
+            await this.setObjectAsync(id, {
+                type,
+                common: /** @type {any} */ ({ ...defaults }),
+                native: { ...native, adapterDefaults: defaults },
+            });
+        } else {
+            const update = helpers.objectUpdate(obj, defaults, native);
+            if (update) {
+                this.log.debug(`Object attributes updated: ${id} ${JSON.stringify(update.common)}`);
+                await this.extendObjectAsync(id, update);
+            }
+        }
+        this.createdObjectsDetails[id] = signature;
     }
 
     /**

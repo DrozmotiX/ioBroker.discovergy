@@ -41,3 +41,48 @@ describe('retryDelayMinutes', () => {
         expect([0, 1, 2, 3, 4, 10].map(helpers.retryDelayMinutes)).to.deep.equal([1, 5, 15, 30, 30, 30]);
     });
 });
+
+describe('objectUpdate', () => {
+    const defaults = { name: 'Power', type: 'number', role: 'value.power', unit: 'W', read: true, write: false };
+
+    it('returns null if nothing changed', () => {
+        const obj = { common: { ...defaults }, native: { adapterDefaults: { ...defaults } } };
+        expect(helpers.objectUpdate(obj, defaults)).to.equal(null);
+    });
+
+    it('keeps changes of the user', () => {
+        const obj = {
+            common: { ...defaults, name: 'My power', write: true },
+            native: { adapterDefaults: { ...defaults } },
+        };
+        expect(helpers.objectUpdate(obj, defaults)).to.equal(null);
+    });
+
+    it('writes properties whose adapter default changed', () => {
+        const obj = {
+            common: { ...defaults, name: 'My power', role: 'state' },
+            native: { adapterDefaults: { ...defaults, role: 'state' } },
+        };
+        const update = helpers.objectUpdate(obj, defaults);
+        expect(update.common).to.deep.equal({ role: 'value.power' });
+        expect(update.native.adapterDefaults).to.deep.equal(defaults);
+    });
+
+    it('writes all differing properties once for objects of older versions', () => {
+        const obj = { common: { ...defaults, role: 'value.power.consumption', name: 'old' }, native: {} };
+        expect(helpers.objectUpdate(obj, defaults).common).to.deep.equal({
+            role: 'value.power',
+            name: 'Power',
+        });
+    });
+
+    it('always corrects the type', () => {
+        const obj = { common: { ...defaults, type: 'string' }, native: { adapterDefaults: { ...defaults } } };
+        expect(helpers.objectUpdate(obj, defaults).common).to.deep.equal({ type: 'number' });
+    });
+
+    it('writes changed native properties', () => {
+        const obj = { common: { ...defaults }, native: { adapterDefaults: { ...defaults }, scale: 1 } };
+        expect(helpers.objectUpdate(obj, defaults, { scale: 2 }).native).to.deep.include({ scale: 2 });
+    });
+});
