@@ -62,6 +62,7 @@ If you like my work, please feel free to provide a personal donation
 * (DutchmanNL) **FIXED**: The meter list and the info states are updated every hour, new meters appear without restarting the instance ([#426](https://github.com/DrozmotiX/ioBroker.discovergy/issues/426))
 * (DutchmanNL) **FIXED**: Roles follow the ioBroker state roles (meter readings `value.energy.consumed`/`value.energy.produced`, power `value.power.consumed`/`value.power.produced`, time values `value.time` and more); names distinguish phases and registers (en/de), IDs are unchanged ([#428](https://github.com/DrozmotiX/ioBroker.discovergy/issues/428))
 * (DutchmanNL) **FIXED**: `Power_T1..T3_*` are phases L1 to L3, not tariffs: display names changed to "Power phase 1..3 consumption/feed-in", IDs are unchanged ([#433](https://github.com/DrozmotiX/ioBroker.discovergy/issues/433))
+* (DutchmanNL) **FIXED**: Meters with type RLM are no longer skipped, RLM meters deliver live values like all others ([#434](https://github.com/DrozmotiX/ioBroker.discovergy/issues/434))
 * (DutchmanNL) Maintenance: admin translations use the short i18n format (`admin/i18n/{lang}.json`), updated @iobroker/testing to 6.3.2, added contact email to the README copyright line ([#397](https://github.com/DrozmotiX/ioBroker.discovergy/issues/397))
 
 ### 0.8.0 (2026-11-14)

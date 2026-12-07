@@ -322,10 +322,8 @@ class Discovergy extends utils.Adapter {
             }
         }
 
-        // Exclude RLM meters, no values to receive
-        if (meter.type !== 'RLM') {
-            this.allMeters[meter.meterId] = meter;
-        }
+        // RLM meters are polled like all others: they deliver live values (checked with the inexogy demo account)
+        this.allMeters[meter.meterId] = meter;
     }
 
     // Data polling timer, get read values for every meter (Last reading)
