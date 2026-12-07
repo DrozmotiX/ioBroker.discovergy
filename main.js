@@ -10,7 +10,7 @@ const utils = require('@iobroker/adapter-core');
 // Native fetch is available in Node.js 18+
 const stateAttr = require(`${__dirname}/lib/stateAttr.js`);
 const helpers = require(`${__dirname}/lib/helpers.js`);
-const { InexogyApi, ApiError, isTimeout, REQUEST_TIMEOUT_MS } = require(`${__dirname}/lib/inexogyApi.js`);
+const { InexogyApi, ApiError, isTimeout, errorCode, REQUEST_TIMEOUT_MS } = require(`${__dirname}/lib/inexogyApi.js`);
 const settings = { Username: '', Password: '', intervall: 30000 };
 let isConnected = false;
 let timer = null;
@@ -48,7 +48,11 @@ class Discovergy extends utils.Adapter {
         this.decreaseWarned = new Set();
         this.unknownFieldsSummarized = false;
         this.createdObjectsDetails = {}; // Track created devices and channels
+        // shown on the overview page of the admin (message getOverview)
+        this.meterList = [];
+        this.status = { lastPollAt: null, lastError: null, meters: {} };
         this.on('ready', this.onReady.bind(this));
+        this.on('message', this.onMessage.bind(this));
         this.on('unload', this.onUnload.bind(this));
     }
 
@@ -130,6 +134,12 @@ class Discovergy extends utils.Adapter {
      * @param {any} error error thrown by the API client
      */
     logApiError(context, error) {
+        this.status.lastError = {
+            context,
+            code: errorCode(error),
+            message: error instanceof Error ? error.message : String(error),
+            ts: Date.now(),
+        };
         if (error instanceof ApiError) {
             this.log.error(`[${context}] ${error.message}`);
         } else if (isTimeout(error)) {
@@ -193,6 +203,7 @@ class Discovergy extends utils.Adapter {
             this.logApiError('meter list update', error);
             return;
         }
+        this.meterList = Object.values(meters);
         const known = new Set(Object.keys(this.allMeters));
         this.allMeters = {};
         for (const meter of Object.values(meters)) {
@@ -229,11 +240,12 @@ class Discovergy extends utils.Adapter {
             this.setConnected(false);
             return {
                 ok: false,
-                status: error instanceof ApiError ? /** @type {ApiError} */ (error).status : undefined,
+                status: error instanceof ApiError ? error.status : undefined,
             };
         }
 
         this.log.debug(JSON.stringify(meters));
+        this.meterList = Object.values(meters);
 
         for (const meter of Object.values(meters)) {
             try {
@@ -333,6 +345,10 @@ class Discovergy extends utils.Adapter {
             }
         }
         this.setConnected(allOk);
+        this.status.lastPollAt = Date.now();
+        if (allOk) {
+            this.status.lastError = null;
+        }
 
         if (!this.unknownFieldsSummarized) {
             // one summary line after the first round
@@ -366,18 +382,22 @@ class Discovergy extends utils.Adapter {
             data = await this.api.get('last_reading', { meterId: meter.meterId });
             this.log.debug(`[doDiscovergyMeter] Data : ${JSON.stringify(data)}`);
         } catch (error) {
-            if (error instanceof ApiError && /** @type {ApiError} */ (error).status === 429) {
+            if (error instanceof ApiError && error.status === 429) {
+                this.status.meters[stateName] = { ...this.status.meters[stateName], result: 'rateLimited' };
                 return 'rateLimited';
             }
             this.logApiError(`meter ${stateName}`, error);
+            this.status.meters[stateName] = { ...this.status.meters[stateName], result: 'error' };
             return 'error';
         }
 
         try {
             await this.writeReading(meter, data);
+            this.status.meters[stateName] = { result: 'ok', readingTs: data && data.time ? data.time : Date.now() };
             return 'ok';
         } catch (error) {
             this.log.error(`[meter ${stateName}] Error processing values: ${error}`);
+            this.status.meters[stateName] = { ...this.status.meters[stateName], result: 'error' };
             return 'error';
         }
     }
@@ -450,7 +470,6 @@ class Discovergy extends utils.Adapter {
 
         const attr = stateAttr[name];
         let factor = attr && attr.factor;
-        /** @type {Record<string, any>} */
         const native = {};
         if (attr && attr.scaling === 'kWh' && energyDivisor) {
             factor = energyDivisor;
@@ -563,7 +582,7 @@ class Discovergy extends utils.Adapter {
         if (!obj) {
             await this.setObjectAsync(id, {
                 type,
-                common: /** @type {any} */ ({ ...defaults }),
+                common: { ...defaults },
                 native: { ...native, adapterDefaults: defaults },
             });
         } else {
@@ -574,6 +593,111 @@ class Discovergy extends utils.Adapter {
             }
         }
         this.createdObjectsDetails[id] = signature;
+    }
+
+    /**
+     * Messages of the admin page: overview of connection and meters, connection test.
+     *
+     * @param {ioBroker.Message} obj message
+     */
+    async onMessage(obj) {
+        if (!obj || !obj.command || !obj.callback) {
+            return;
+        }
+        let answer;
+        try {
+            if (obj.command === 'getOverview') {
+                answer = await this.overview();
+            } else if (obj.command === 'testConnection') {
+                answer = await this.testConnection(obj.message || {});
+            } else {
+                answer = { error: 'unknownCommand' };
+            }
+        } catch (error) {
+            answer = { ok: false, error: 'internal', message: String(error) };
+        }
+        this.sendTo(obj.from, obj.command, answer, obj.callback);
+    }
+
+    /**
+     * Connection and meter status for the overview page of the admin.
+     *
+     * @returns {Promise<Record<string, any>>} overview
+     */
+    async overview() {
+        const listed = new Map(this.meterList.filter(m => m && m.serialNumber).map(m => [m.serialNumber, m]));
+        const devices = await this.getDevicesAsync();
+        const serials = new Set([...listed.keys(), ...devices.map(d => d._id.split('.').pop())]);
+        const meters = [];
+        for (const serialNumber of serials) {
+            if (!serialNumber) {
+                continue;
+            }
+            const meter = listed.get(serialNumber);
+            const device = devices.find(d => d._id.split('.').pop() === serialNumber);
+            const outdatedState = await this.getStateAsync(`${serialNumber}.info.outdated`);
+            const polled = this.status.meters[serialNumber] || {};
+            const value = async id => {
+                const state = await this.getStateAsync(`${serialNumber}.${id}`);
+                return state && typeof state.val === 'number' ? state.val : null;
+            };
+            const timestamp = await this.getStateAsync(`${serialNumber}.timestamp`);
+            const readingTs =
+                polled.readingTs || (timestamp && typeof timestamp.val === 'number' ? timestamp.val : null);
+            meters.push({
+                serialNumber,
+                name:
+                    (meter && meter.name) ||
+                    (device && typeof device.common.name === 'string' ? device.common.name : ''),
+                type: meter ? meter.type || '' : '',
+                measurementType: meter ? meter.measurementType || '' : '',
+                status: helpers.meterStatus({
+                    listed: !!meter || this.meterList.length === 0,
+                    outdated: !!(outdatedState && outdatedState.val),
+                    result: polled.result,
+                    readingTs: polled.readingTs || null,
+                }),
+                readingTs,
+                power: await value('Power'),
+                energy: await value('energy'),
+                energyOut: await value('energyOut'),
+            });
+        }
+        meters.sort((a, b) => a.serialNumber.localeCompare(b.serialNumber));
+        return {
+            ok: true,
+            connected: isConnected,
+            authMode: this.api ? this.api.authMode() : 'none',
+            interval: settings.intervall / 1000,
+            lastPollAt: this.status.lastPollAt,
+            lastError: this.status.lastError,
+            meters,
+        };
+    }
+
+    /**
+     * Test the credentials entered in the admin (not yet saved) with one request of the meter list.
+     *
+     * @param {Record<string, any>} message Username and Password of the admin form
+     * @returns {Promise<Record<string, any>>} answer for the sendTo button of jsonConfig
+     */
+    async testConnection(message) {
+        const username = String(message.Username || '').trim();
+        const password = String(message.Password || '').trim();
+        if (!username || !password) {
+            return { error: 'missing' };
+        }
+        const api = new InexogyApi({ username, password, log: this.log });
+        try {
+            const meters = Object.values(await api.get('meters'));
+            return {
+                result: api.authMode() === 'basic' ? 'okBasic' : 'ok',
+                args: [String(meters.length)],
+            };
+        } catch (error) {
+            const code = errorCode(error);
+            return { error: code, args: [error instanceof Error ? error.message : String(error)] };
+        }
     }
 
     /**
