@@ -241,11 +241,11 @@ class Discovergy extends utils.Adapter {
                     this.log.debug(`[doDiscovergyMeter] Data : ${JSON.stringify(body)}`);
                     const data = JSON.parse(body);
 
-                    for (const attributes in data) {
-                        if (data.time) {
-                            await this.doStateCreate(`${stateName}.timestamp`, 'timestamp', data.time);
-                        }
+                    if (data.time) {
+                        await this.doStateCreate(`${stateName}.timestamp`, 'timestamp', data.time);
+                    }
 
+                    for (const attributes in data) {
                         for (const values in data[attributes]) {
                             if (stateAttr[values] === undefined) {
                                 this.log.error(
