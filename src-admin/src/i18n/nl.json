@@ -42,5 +42,6 @@
     "dg_status_ok": "Huidig",
     "dg_status_outdated": "Verouderd",
     "dg_status_removed": "VERWIJDERD",
-    "dg_status_waiting": "Wachten"
+    "dg_status_waiting": "Wachten",
+    "dg_volume": "Meterstand (volume)"
 }

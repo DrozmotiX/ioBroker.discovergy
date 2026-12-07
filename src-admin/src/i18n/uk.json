@@ -42,5 +42,6 @@
     "dg_status_ok": "поточний",
     "dg_status_outdated": "Застаріла",
     "dg_status_removed": "Видалено",
-    "dg_status_waiting": "Очікування"
+    "dg_status_waiting": "Очікування",
+    "dg_volume": "Показники лічильника (обʼєм)"
 }

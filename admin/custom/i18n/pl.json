@@ -42,5 +42,6 @@
     "dg_status_ok": "Aktualny",
     "dg_status_outdated": "Przestarzały",
     "dg_status_removed": "REMOVED",
-    "dg_status_waiting": "Czekanie"
+    "dg_status_waiting": "Czekanie",
+    "dg_volume": "Stan licznika (objętość)"
 }

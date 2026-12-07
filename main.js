@@ -661,6 +661,9 @@ class Discovergy extends utils.Adapter {
                 power: await value('Power'),
                 energy: await value('energy'),
                 energyOut: await value('energyOut'),
+                // gas and water meters only deliver volume (raw value, unit of the state object)
+                volume: await value('volume'),
+                volumeUnit: await this.stateUnit(`${serialNumber}.volume`),
             });
         }
         meters.sort((a, b) => a.serialNumber.localeCompare(b.serialNumber));
@@ -673,6 +676,17 @@ class Discovergy extends utils.Adapter {
             lastError: this.status.lastError,
             meters,
         };
+    }
+
+    /**
+     * Unit of a state object, for the overview page.
+     *
+     * @param {string} id state ID without namespace
+     * @returns {Promise<string>} unit or empty string
+     */
+    async stateUnit(id) {
+        const obj = await this.getObjectAsync(id);
+        return obj && obj.common && typeof obj.common.unit === 'string' ? obj.common.unit : '';
     }
 
     /**

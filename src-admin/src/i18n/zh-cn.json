@@ -42,5 +42,6 @@
     "dg_status_ok": "当前的",
     "dg_status_outdated": "过时的",
     "dg_status_removed": "已删除",
-    "dg_status_waiting": "等待"
+    "dg_status_waiting": "等待",
+    "dg_volume": "表计读数（体积）"
 }

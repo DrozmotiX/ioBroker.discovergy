@@ -42,5 +42,6 @@
     "dg_status_ok": "Actuel",
     "dg_status_outdated": "Dépassé",
     "dg_status_removed": "Supprimé",
-    "dg_status_waiting": "En attendant"
+    "dg_status_waiting": "En attendant",
+    "dg_volume": "Relevé du compteur (volume)"
 }

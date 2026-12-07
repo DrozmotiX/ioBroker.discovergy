@@ -42,5 +42,6 @@
     "dg_status_ok": "Текущий",
     "dg_status_outdated": "Устаревший",
     "dg_status_removed": "Удаленный",
-    "dg_status_waiting": "Ожидающий"
+    "dg_status_waiting": "Ожидающий",
+    "dg_volume": "Показания счётчика (объём)"
 }

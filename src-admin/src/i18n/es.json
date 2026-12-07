@@ -42,5 +42,6 @@
     "dg_status_ok": "Actual",
     "dg_status_outdated": "Anticuado",
     "dg_status_removed": "Remoto",
-    "dg_status_waiting": "Espera"
+    "dg_status_waiting": "Espera",
+    "dg_volume": "Lectura del contador (volumen)"
 }

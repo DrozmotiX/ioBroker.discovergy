@@ -42,5 +42,6 @@
     "dg_status_ok": "Aktuell",
     "dg_status_outdated": "Veraltet",
     "dg_status_removed": "Entfernt",
-    "dg_status_waiting": "Wartet"
+    "dg_status_waiting": "Wartet",
+    "dg_volume": "Zählerstand (Volumen)"
 }

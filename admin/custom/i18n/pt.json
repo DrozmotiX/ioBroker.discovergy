@@ -42,5 +42,6 @@
     "dg_status_ok": "Atual",
     "dg_status_outdated": "Desatualizado",
     "dg_status_removed": "Removido",
-    "dg_status_waiting": "Esperando"
+    "dg_status_waiting": "Esperando",
+    "dg_volume": "Leitura do contador (volume)"
 }

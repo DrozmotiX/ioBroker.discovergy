@@ -42,5 +42,6 @@
     "dg_status_ok": "Current",
     "dg_status_outdated": "Outdated",
     "dg_status_removed": "Removed",
-    "dg_status_waiting": "Waiting"
+    "dg_status_waiting": "Waiting",
+    "dg_volume": "Meter reading (volume)"
 }

@@ -167,9 +167,11 @@ function PowerValue(props: { power: number | null }): React.JSX.Element {
 
 function MeterCard(props: { meter: Meter }): React.JSX.Element {
     const { meter } = props;
-    const subtitle = [meter.type, meter.measurementType, meter.name ? meter.serialNumber : '']
-        .filter(Boolean)
-        .join(' · ');
+    // the API returns the serial number as name if the meter has no name in the inexogy portal
+    const named = !!meter.name && meter.name !== meter.serialNumber;
+    const volumeOnly =
+        meter.energy === null && meter.energyOut === null && meter.volume !== null && meter.volume !== undefined;
+    const subtitle = [meter.type, meter.measurementType, named ? meter.serialNumber : ''].filter(Boolean).join(' · ');
     return (
         <Card sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
             <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
@@ -184,20 +186,30 @@ function MeterCard(props: { meter: Meter }): React.JSX.Element {
                             whiteSpace: 'nowrap',
                         }}
                     >
-                        {meter.name || meter.serialNumber}
+                        {named ? meter.name : meter.serialNumber}
                     </Typography>
                     <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>{subtitle}</Typography>
                 </Box>
                 <StatusChip status={meter.status} />
             </Box>
-            <PowerValue power={meter.power} />
-            <Divider />
-            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1 }}>
-                <Field label={t('dg_energy')}>{meter.energy === null ? '–' : `${nf(meter.energy, 1)} kWh`}</Field>
-                <Field label={t('dg_energyOut')}>
-                    {meter.energyOut === null ? '–' : `${nf(meter.energyOut, 1)} kWh`}
+            {volumeOnly ? (
+                <Field label={t('dg_volume')}>
+                    {`${nf(meter.volume, 3)} ${(meter.volumeUnit || '').replace('m3', 'm³')}`.trim()}
                 </Field>
-            </Box>
+            ) : (
+                <>
+                    <PowerValue power={meter.power} />
+                    <Divider />
+                    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1 }}>
+                        <Field label={t('dg_energy')}>
+                            {meter.energy === null ? '–' : `${nf(meter.energy, 1)} kWh`}
+                        </Field>
+                        <Field label={t('dg_energyOut')}>
+                            {meter.energyOut === null ? '–' : `${nf(meter.energyOut, 1)} kWh`}
+                        </Field>
+                    </Box>
+                </>
+            )}
             <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
                 {meter.status === 'outdated' || meter.status === 'removed'
                     ? t(`dg_hint_${meter.status}`)

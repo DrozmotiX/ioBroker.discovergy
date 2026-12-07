@@ -17,6 +17,7 @@ export default [
             'admin/build',
             'admin/custom/',
             'src-admin/',
+            'docs-project/',
             'admin/words.js',
             'admin/admin.d.ts',
             'admin/blockly.js',

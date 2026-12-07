@@ -49,6 +49,19 @@ export function mockOverview(options: { empty?: boolean; error?: boolean; basic?
                       energy: 310.5,
                       energyOut: null,
                   },
+                  {
+                      serialNumber: '10000004',
+                      name: '10000004',
+                      type: 'GAS',
+                      measurementType: 'GAS',
+                      status: 'ok',
+                      readingTs: now - 600_000,
+                      power: null,
+                      energy: null,
+                      energyOut: null,
+                      volume: 1834.512,
+                      volumeUnit: 'm3',
+                  },
               ],
     };
 }

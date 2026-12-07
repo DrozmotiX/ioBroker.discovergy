@@ -42,5 +42,6 @@
     "dg_status_ok": "Attuale",
     "dg_status_outdated": "Obsoleto",
     "dg_status_removed": "RIMOSSO",
-    "dg_status_waiting": "In attesa"
+    "dg_status_waiting": "In attesa",
+    "dg_volume": "Lettura del contatore (volume)"
 }

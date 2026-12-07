@@ -16,6 +16,9 @@ export interface Meter {
     energy: number | null;
     /** kWh */
     energyOut: number | null;
+    /** raw value of gas and water meters */
+    volume?: number | null;
+    volumeUnit?: string;
 }
 
 export interface Overview {
