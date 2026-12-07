@@ -42,6 +42,7 @@ class Discovergy extends utils.Adapter {
         });
         this.allMeters = {};
         this.meterRefreshDue = false;
+        this.outdatedLogged = new Set();
         this.unknownFields = new Set();
         this.lastReadings = {};
         this.decreaseWarned = new Set();
@@ -201,6 +202,7 @@ class Discovergy extends utils.Adapter {
                 this.log.error(`[meter ${meter && meter.serialNumber}] Could not update objects: ${error}`);
             }
         }
+        await this.markRemovedMeters(Object.values(meters));
         for (const meterId of Object.keys(this.allMeters)) {
             if (!known.has(meterId)) {
                 this.log.info(`New meter ${this.allMeters[meterId].serialNumber} found, polling started`);
@@ -241,6 +243,8 @@ class Discovergy extends utils.Adapter {
                 this.log.error(`[meter ${meter && meter.serialNumber}] Could not create objects: ${error}`);
             }
         }
+
+        await this.markRemovedMeters(Object.values(meters));
 
         this.log.info('All meters associated to your account discovered, initialise meters');
         this.log.debug(`All meters : ${JSON.stringify(this.allMeters)}`);
@@ -289,6 +293,19 @@ class Discovergy extends utils.Adapter {
             }
             await this.doStateCreate(`${meter.serialNumber}.info.${infoState}`, infoState, meter[infoState]);
         }
+
+        // Skip meters without measurement for 30 days (e.g. removed meters that are still in the account)
+        if (helpers.isOutdatedMeter(meter.lastMeasurementTime, Date.now())) {
+            await this.setOutdated(meter.serialNumber, true);
+            if (!this.outdatedLogged.has(meter.serialNumber)) {
+                this.outdatedLogged.add(meter.serialNumber);
+                this.log.info(
+                    `Meter ${meter.serialNumber} has no measurement for more than ${helpers.OUTDATED_DAYS} days, not polled (marked in info.outdated)`,
+                );
+            }
+            return;
+        }
+        await this.setOutdated(meter.serialNumber, false);
 
         // RLM meters are polled like all others: they deliver live values (checked with the inexogy demo account)
         this.allMeters[meter.meterId] = meter;
@@ -468,6 +485,38 @@ class Discovergy extends utils.Adapter {
             this.setState(stateName, { val: value, ack: true });
         } else {
             this.setState(stateName, { val: value / factor, ack: true });
+        }
+    }
+
+    /**
+     * Write info.outdated of a meter folder.
+     *
+     * @param {string} serialNumber meter folder
+     * @param {boolean} outdated true if the meter is not polled anymore
+     */
+    async setOutdated(serialNumber, outdated) {
+        await this.doStateCreate(`${serialNumber}.info.outdated`, 'outdated', outdated);
+    }
+
+    /**
+     * Mark meter folders that are no longer in the meter list as outdated. Nothing is deleted.
+     *
+     * @param {Record<string, any>[]} meters answer of /meters
+     */
+    async markRemovedMeters(meters) {
+        const listed = new Set(meters.map(meter => meter && meter.serialNumber));
+        const devices = await this.getDevicesAsync();
+        for (const device of devices) {
+            const serialNumber = device._id.split('.').pop();
+            if (serialNumber && !listed.has(serialNumber)) {
+                if (!this.outdatedLogged.has(serialNumber)) {
+                    this.outdatedLogged.add(serialNumber);
+                    this.log.info(
+                        `Meter ${serialNumber} is no longer in your inexogy account, marked in info.outdated (delete the folder manually if you do not need it anymore)`,
+                    );
+                }
+                await this.setOutdated(serialNumber, true);
+            }
         }
     }
 

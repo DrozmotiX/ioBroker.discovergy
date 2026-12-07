@@ -110,3 +110,14 @@ describe('isDecreasingReading', () => {
         expect(helpers.isDecreasingReading(undefined, 0)).to.equal(false);
     });
 });
+
+describe('isOutdatedMeter', () => {
+    const now = Date.UTC(2026, 11, 7);
+    const day = 24 * 3600 * 1000;
+    it('detects meters without measurement for 30 days', () => {
+        expect(helpers.isOutdatedMeter(now - 31 * day, now)).to.equal(true);
+        expect(helpers.isOutdatedMeter(now - 29 * day, now)).to.equal(false);
+        expect(helpers.isOutdatedMeter(-1, now)).to.equal(false);
+        expect(helpers.isOutdatedMeter(undefined, now)).to.equal(false);
+    });
+});
