@@ -1,39 +1,137 @@
 {
+	"type": "tabs",
 	"i18n": true,
-	"type": "panel",
 	"items": {
-		"Username": {
-			"type": "text",
-			"label": "E-mail address of your inexogy account",
-			"newLine": true,
-			"sm": 12,
-			"xs": 12,
-			"md": 8,
-			"lg": 6,
-			"xl": 4
+		"_overview": {
+			"type": "panel",
+			"label": "Overview",
+			"items": {
+				"_metersOverview": {
+					"type": "custom",
+					"url": "custom/customComponents.js",
+					"name": "ConfigCustomDiscovergySet/Components/MetersOverview",
+					"guiApi": 2,
+					"i18n": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				}
+			}
 		},
-		"Password": {
-			"type": "password",
-			"label": "Password of your inexogy account",
-			"newLine": true,
-			"sm": 12,
-			"xs": 12,
-			"md": 8,
-			"lg": 6,
-			"xl": 4
-		},
-		"intervall": {
-			"type": "number",
-			"label": "Seconds between data polling",
-			"newLine": true,
-			"sm": 12,
-			"xs": 12,
-			"md": 8,
-			"lg": 6,
-			"xl": 4,
-			"default": 30,
-			"min" : 1,
-			"max": 1800
+		"_settings": {
+			"type": "panel",
+			"label": "Account and polling",
+			"items": {
+				"_accountHeader": {
+					"type": "header",
+					"text": "inexogy account",
+					"size": 2,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"Username": {
+					"type": "text",
+					"label": "E-mail address of your inexogy account",
+					"help": "The e-mail address you use to log in to the inexogy portal",
+					"newLine": true,
+					"trim": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 8,
+					"lg": 6,
+					"xl": 4
+				},
+				"Password": {
+					"type": "password",
+					"label": "Password of your inexogy account",
+					"visible": true,
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 8,
+					"lg": 6,
+					"xl": 4
+				},
+				"_testConnection": {
+					"type": "sendTo",
+					"label": "Test connection",
+					"command": "testConnection",
+					"jsonData": "{\"Username\": ${JSON.stringify(data.Username || '')}, \"Password\": ${JSON.stringify(data.Password || '')}}",
+					"variant": "outlined",
+					"showProcess": true,
+					"newLine": true,
+					"result": {
+						"ok": "Connection works, meters found: %s",
+						"okBasic": "Connection works with Basic Auth (fallback), meters found: %s"
+					},
+					"error": {
+						"missing": "Enter e-mail address and password first",
+						"auth": "Access denied: check the e-mail address and password of your inexogy account",
+						"rateLimit": "Too many requests (HTTP 429): inexogy allows one connection per IP address, try again in a minute",
+						"timeout": "inexogy did not answer within 15 seconds",
+						"http": "inexogy answered with an error: %s",
+						"answer": "inexogy sent an answer the adapter cannot read: %s",
+						"network": "inexogy cannot be reached (network or DNS): %s"
+					},
+					"xs": 12,
+					"sm": 12,
+					"md": 8,
+					"lg": 6,
+					"xl": 4
+				},
+				"_testHint": {
+					"type": "staticText",
+					"text": "The test uses the values entered above, even before you save. The instance must be running.",
+					"newLine": true,
+					"style": { "fontSize": 13, "opacity": 0.7 },
+					"xs": 12,
+					"sm": 12,
+					"md": 8,
+					"lg": 6,
+					"xl": 4
+				},
+				"_pollingHeader": {
+					"type": "header",
+					"text": "Polling",
+					"size": 2,
+					"newLine": true,
+					"xs": 12,
+					"sm": 12,
+					"md": 12,
+					"lg": 12,
+					"xl": 12
+				},
+				"intervall": {
+					"type": "number",
+					"label": "Seconds between data polling",
+					"help": "1 to 1800 seconds. An empty or invalid value is replaced by 30 seconds.",
+					"newLine": true,
+					"default": 30,
+					"min": 1,
+					"max": 1800,
+					"xs": 12,
+					"sm": 12,
+					"md": 8,
+					"lg": 6,
+					"xl": 4
+				},
+				"_pollingHint": {
+					"type": "staticText",
+					"text": "inexogy allows one connection per IP address. Use one instance per inexogy account.",
+					"newLine": true,
+					"style": { "fontSize": 13, "opacity": 0.7 },
+					"xs": 12,
+					"sm": 12,
+					"md": 8,
+					"lg": 6,
+					"xl": 4
+				}
+			}
 		}
 	}
 }

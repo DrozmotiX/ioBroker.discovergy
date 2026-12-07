@@ -16,3 +16,7 @@ admin/i18n/*/flat.txt
 
 # Commit info file
 .commitinfo
+
+# settings page build output (admin/custom is committed)
+src-admin/build
+.__mf__temp/
