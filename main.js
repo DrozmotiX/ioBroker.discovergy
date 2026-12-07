@@ -16,6 +16,8 @@ const settings = { Username: '', Password: '', intervall: 30000 },
 let isConnected = false;
 let timer = null;
 let discoveryTimer = null;
+let meterRefreshTimer = null;
+const METER_REFRESH_MS = 3600000; // re-read the meter list every hour
 let discoveryAttempt = 0;
 
 // power fields that are split into a positive consumption and delivery state
@@ -39,6 +41,7 @@ class Discovergy extends utils.Adapter {
             name: 'discovergy',
         });
         this.allMeters = {};
+        this.meterRefreshDue = false;
         this.createdStatesDetails = {};
         this.createdObjectsDetails = {}; // Track created devices and channels
         this.on('ready', this.onReady.bind(this));
@@ -124,6 +127,7 @@ class Discovergy extends utils.Adapter {
         const result = await this.discoverMeters();
         if (result.ok) {
             discoveryAttempt = 0;
+            this.scheduleMeterRefresh();
             return;
         }
         let delayMinutes = helpers.retryDelayMinutes(discoveryAttempt);
@@ -134,6 +138,58 @@ class Discovergy extends utils.Adapter {
         discoveryAttempt++;
         this.log.warn(`Meter discovery failed, next try in ${delayMinutes} minute(s)`);
         discoveryTimer = this.setTimeout(() => this.startDiscovery(), delayMinutes * 60000);
+    }
+
+    /**
+     * Re-read the meter list every hour: new meters, updated info states, removed meters.
+     */
+    scheduleMeterRefresh() {
+        if (meterRefreshTimer) {
+            this.clearTimeout(meterRefreshTimer);
+        }
+        meterRefreshTimer = this.setTimeout(async () => {
+            meterRefreshTimer = null;
+            if (timer) {
+                // polling is running: refresh at the start of the next round, never two requests at the same time
+                this.meterRefreshDue = true;
+            } else {
+                await this.refreshMeters();
+            }
+            this.scheduleMeterRefresh();
+        }, METER_REFRESH_MS);
+    }
+
+    /**
+     * Read the meter list again and update objects and the list of polled meters.
+     * Polling continues with the old list if the request fails.
+     */
+    async refreshMeters() {
+        let meters;
+        try {
+            meters = await this.api.get('meters');
+        } catch (error) {
+            this.logApiError('meter list update', error);
+            return;
+        }
+        const known = new Set(Object.keys(this.allMeters));
+        this.allMeters = {};
+        for (const meter of Object.values(meters)) {
+            try {
+                await this.initMeter(meter);
+            } catch (error) {
+                this.log.error(`[meter ${meter && meter.serialNumber}] Could not update objects: ${error}`);
+            }
+        }
+        for (const meterId of Object.keys(this.allMeters)) {
+            if (!known.has(meterId)) {
+                this.log.info(`New meter ${this.allMeters[meterId].serialNumber} found, polling started`);
+            }
+        }
+        if (!timer && Object.keys(this.allMeters).length > 0) {
+            // no meter was active before, start polling now
+            this.log.info(`Polling data every ${settings.intervall / 1000} seconds`);
+            await this.dataPolling();
+        }
     }
 
     /**
@@ -274,9 +330,13 @@ class Discovergy extends utils.Adapter {
     // Data polling timer, get read values for every meter (Last reading)
     async dataPolling() {
         // Loop on all meter and get data; info.connection is only true if every meter delivered data
+        if (this.meterRefreshDue) {
+            this.meterRefreshDue = false;
+            await this.refreshMeters();
+        }
         let allOk = true;
-        for (const meterId in this.allMeters) {
-            const result = await this.pollMeter(this.allMeters[meterId]);
+        for (const meter of Object.values(this.allMeters)) {
+            const result = await this.pollMeter(meter);
             if (result !== 'ok') {
                 allOk = false;
             }
@@ -447,6 +507,10 @@ class Discovergy extends utils.Adapter {
             if (discoveryTimer) {
                 this.clearTimeout(discoveryTimer);
                 discoveryTimer = null;
+            }
+            if (meterRefreshTimer) {
+                this.clearTimeout(meterRefreshTimer);
+                meterRefreshTimer = null;
             }
             callback();
         } catch {
