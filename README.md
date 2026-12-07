@@ -52,6 +52,7 @@ If you like my work, please feel free to provide a personal donation
 ### __WORK IN PROGRESS__
 * (DutchmanNL) **FIXED**: README updated: inexogy API link, requirements, setup with the inexogy e-mail address, Travis badge removed ([#427](https://github.com/DrozmotiX/ioBroker.discovergy/issues/427))
 * (DutchmanNL) **FIXED**: Missing e-mail address or password now stops the instance with a clear message; spaces around the credentials are removed ([#430](https://github.com/DrozmotiX/ioBroker.discovergy/issues/430))
+* (DutchmanNL) **FIXED**: An empty, 0 or invalid polling interval no longer causes continuous polling, 30 seconds are used instead ([#424](https://github.com/DrozmotiX/ioBroker.discovergy/issues/424))
 * (DutchmanNL) Maintenance: admin translations use the short i18n format (`admin/i18n/{lang}.json`), updated @iobroker/testing to 6.3.2, added contact email to the README copyright line ([#397](https://github.com/DrozmotiX/ioBroker.discovergy/issues/397))
 
 ### 0.8.0 (2026-11-14)

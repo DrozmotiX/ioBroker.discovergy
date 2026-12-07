@@ -9,6 +9,7 @@
 const utils = require('@iobroker/adapter-core');
 // Native fetch is available in Node.js 18+
 const stateAttr = require(`${__dirname}/lib/stateAttr.js`);
+const helpers = require(`${__dirname}/lib/helpers.js`);
 const settings = { Username: '', Password: '', intervall: 30000 },
     warnMessages = {};
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -41,7 +42,13 @@ class Discovergy extends utils.Adapter {
         // Load user settings
         settings.Username = String(this.config.Username || '').trim();
         settings.Password = String(this.config.Password || '').trim();
-        settings.intervall = 1000 * this.config.intervall;
+        const interval = helpers.validateInterval(this.config.intervall);
+        if (!interval.valid) {
+            this.log.warn(
+                `Polling interval "${this.config.intervall}" is invalid (allowed ${helpers.MIN_INTERVAL_S} to ${helpers.MAX_INTERVAL_S} seconds), using ${interval.seconds} seconds`,
+            );
+        }
+        settings.intervall = 1000 * interval.seconds;
 
         this.setState('info.connection', false, true);
         isConnected = false;
@@ -188,7 +195,7 @@ class Discovergy extends utils.Adapter {
 
                 await this.dataPolling();
 
-                this.log.info(`All meters initialized, polling data every ${this.config.intervall} seconds`);
+                this.log.info(`All meters initialized, polling data every ${settings.intervall / 1000} seconds`);
             } else {
                 // error or non-200 status code
                 this.log.error('Connection_Failed at meter indication run, check your credentials !');
