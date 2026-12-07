@@ -100,3 +100,13 @@ describe('energyDivisor', () => {
         }
     });
 });
+
+describe('isDecreasingReading', () => {
+    it('ignores lower values only', () => {
+        expect(helpers.isDecreasingReading(100, 99.9)).to.equal(true);
+        expect(helpers.isDecreasingReading(100, 0)).to.equal(true);
+        expect(helpers.isDecreasingReading(100, 100)).to.equal(false);
+        expect(helpers.isDecreasingReading(100, 101)).to.equal(false);
+        expect(helpers.isDecreasingReading(undefined, 0)).to.equal(false);
+    });
+});

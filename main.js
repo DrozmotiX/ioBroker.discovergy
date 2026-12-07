@@ -43,6 +43,8 @@ class Discovergy extends utils.Adapter {
         this.allMeters = {};
         this.meterRefreshDue = false;
         this.unknownFields = new Set();
+        this.lastReadings = {};
+        this.decreaseWarned = new Set();
         this.unknownFieldsSummarized = false;
         this.createdObjectsDetails = {}; // Track created devices and channels
         this.on('ready', this.onReady.bind(this));
@@ -439,7 +441,27 @@ class Discovergy extends utils.Adapter {
             native.kWhScalingFactor = energyDivisor;
         }
 
+        const isMeterReading = !!attr && attr.scaling === 'kWh' && attr.unit === 'kWh' && typeof value === 'number';
+        if (isMeterReading && !(stateName in this.lastReadings)) {
+            // first value after start: compare with the stored value, but only if it was calculated with the same divisor
+            this.lastReadings[stateName] = await this.storedReading(stateName, factor);
+        }
+
         await this.ensureObject(stateName, 'state', common, native);
+
+        if (isMeterReading) {
+            const reading = value / factor;
+            if (helpers.isDecreasingReading(this.lastReadings[stateName], reading)) {
+                if (!this.decreaseWarned.has(stateName)) {
+                    this.decreaseWarned.add(stateName);
+                    this.log.warn(
+                        `Meter reading ${stateName} decreased from ${this.lastReadings[stateName]} to ${reading} kWh, value ignored (further lower values of this state are ignored without message)`,
+                    );
+                }
+                return;
+            }
+            this.lastReadings[stateName] = reading;
+        }
 
         // Handle calculation factor and set state
         if (!factor || typeof value !== 'number') {
@@ -447,6 +469,27 @@ class Discovergy extends utils.Adapter {
         } else {
             this.setState(stateName, { val: value / factor, ack: true });
         }
+    }
+
+    /**
+     * Stored meter reading of a state, if it was calculated with the same divisor.
+     *
+     * @param {string} stateName state ID without namespace
+     * @param {number} divisor divisor used now
+     * @returns {Promise<number | undefined>} stored value or undefined if not comparable
+     */
+    async storedReading(stateName, divisor) {
+        const obj = await this.getObjectAsync(stateName);
+        if (!obj) {
+            return undefined;
+        }
+        // objects of versions before 0.9.0 have no stored divisor, they always used 10^10
+        const storedDivisor = (obj.native && obj.native.kWhScalingFactor) || helpers.DEFAULT_KWH_SCALING_FACTOR;
+        if (storedDivisor !== divisor) {
+            return undefined;
+        }
+        const state = await this.getStateAsync(stateName);
+        return state && typeof state.val === 'number' ? state.val : undefined;
     }
 
     /**
