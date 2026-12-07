@@ -10,6 +10,7 @@ const utils = require('@iobroker/adapter-core');
 // Native fetch is available in Node.js 18+
 const stateAttr = require(`${__dirname}/lib/stateAttr.js`);
 const helpers = require(`${__dirname}/lib/helpers.js`);
+const { InexogyApi, isTimeout, REQUEST_TIMEOUT_MS } = require(`${__dirname}/lib/inexogyApi.js`);
 const settings = { Username: '', Password: '', intervall: 30000 },
     warnMessages = {};
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -58,6 +59,7 @@ class Discovergy extends utils.Adapter {
         //ToDo: Change to lib
         // Check if credentials are not empty and decrypt stored password
         if (settings.Username !== '' && settings.Password !== '') {
+            this.api = new InexogyApi({ username: settings.Username, password: settings.Password });
             // Make a call to Discovergy API and get a list of all meters
             await this.doDiscovergyCall('meters', '');
 
@@ -77,14 +79,8 @@ class Discovergy extends utils.Adapter {
 
     // Get all meters connected to Discovergy account
     async doDiscovergyCall(endpoint, urlencoded_parameters) {
-        const requestUrl = `https://api.inexogy.com/public/v1/${endpoint}?${urlencoded_parameters}`;
-
         try {
-            const response = await fetch(requestUrl, {
-                headers: {
-                    Authorization: `Basic ${Buffer.from(`${settings.Username}:${settings.Password}`).toString('base64')}`,
-                },
-            });
+            const response = await this.api.get(endpoint, urlencoded_parameters || undefined);
 
             if (response.ok) {
                 // We got a response API is
@@ -202,7 +198,11 @@ class Discovergy extends utils.Adapter {
                 this.setState('info.connection', false, true);
             }
         } catch (_e) {
-            this.log.error(`[doDiscovergyCall] ${_e}`);
+            if (isTimeout(_e)) {
+                this.log.error(`[doDiscovergyCall] Request timed out after ${REQUEST_TIMEOUT_MS / 1000} seconds`);
+            } else {
+                this.log.error(`[doDiscovergyCall] ${_e}`);
+            }
         }
     }
 
@@ -225,13 +225,7 @@ class Discovergy extends utils.Adapter {
     async doDiscovergyMeter(endpoint, urlencoded_parameters, meterId) {
         try {
             const stateName = this.allMeters[meterId].serialNumber;
-            const requestUrl = `https://api.inexogy.com/public/v1/${endpoint}?meterId=${meterId}`;
-
-            const response = await fetch(requestUrl, {
-                headers: {
-                    Authorization: `Basic ${Buffer.from(`${settings.Username}:${settings.Password}`).toString('base64')}`,
-                },
-            });
+            const response = await this.api.get(endpoint, { meterId });
 
             if (response.ok) {
                 // we got a response
@@ -388,7 +382,11 @@ class Discovergy extends utils.Adapter {
                 isConnected = false;
             }
         } catch (error) {
-            this.log.error(`[doDiscovergyMeter] ${error}`);
+            if (isTimeout(error)) {
+                this.log.error(`[doDiscovergyMeter] Request timed out after ${REQUEST_TIMEOUT_MS / 1000} seconds`);
+            } else {
+                this.log.error(`[doDiscovergyMeter] ${error}`);
+            }
             this.setState('info.connection', false, true);
             isConnected = false;
         }
