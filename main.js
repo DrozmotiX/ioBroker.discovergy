@@ -39,8 +39,8 @@ class Discovergy extends utils.Adapter {
      */
     async onReady() {
         // Load user settings
-        settings.Username = this.config.Username;
-        settings.Password = this.config.Password;
+        settings.Username = String(this.config.Username || '').trim();
+        settings.Password = String(this.config.Password || '').trim();
         settings.intervall = 1000 * this.config.intervall;
 
         this.setState('info.connection', false, true);
@@ -56,8 +56,15 @@ class Discovergy extends utils.Adapter {
 
             // });
         } else {
-            this.log.error('*** Adapter deactivated, credentials missing in Adapter Settings !!!  ***');
-            this.setForeignState(`system.${this.namespace}.alive`, false);
+            this.log.error(
+                'E-mail address or password of your inexogy account missing in the instance settings, adapter stopped',
+            );
+            const exitCode = (utils.EXIT_CODES && utils.EXIT_CODES.ADAPTER_REQUESTED_TERMINATION) || 11;
+            if (typeof this.terminate === 'function') {
+                this.terminate('credentials missing', exitCode);
+            } else {
+                process.exit(exitCode);
+            }
         }
     }
 

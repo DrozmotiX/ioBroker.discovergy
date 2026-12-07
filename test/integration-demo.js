@@ -2,7 +2,9 @@ const path = require("path");
 const { tests } = require("@iobroker/testing");
 
 // Run integration tests with demo credentials from Discovergy/Inexogy
+// Without credentials the standard startup test ends with exit code 11 (ADAPTER_REQUESTED_TERMINATION)
 tests.integration(path.join(__dirname, ".."), {
+    allowedExitCodes: [11],
     defineAdditionalTests({ suite }) {
         // Test with the demo credentials to ensure API connection works
         suite("API Testing with Demo Credentials", (getHarness) => {
