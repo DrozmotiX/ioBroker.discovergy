@@ -1,5 +1,23 @@
 {
+    "1 to 1800 seconds. An empty or invalid value is replaced by 30 seconds.": "1 到 1800 秒。空值或无效值将替换为 30 秒。",
+    "Access denied: check the e-mail address and password of your inexogy account": "Access denied: check the e-mail address and password of your inexogy account",
+    "Account and polling": "账户和投票",
+    "Connection works with Basic Auth (fallback), meters found: %s": "Connection works with Basic Auth (fallback), meters found: %s",
+    "Connection works, meters found: %s": "连接正常，找到仪表：%s",
     "E-mail address of your inexogy account": "您的 inexogy 账户的电子邮件地址",
+    "Enter e-mail address and password first": "首先输入电子邮件地址和密码",
+    "Overview": "概述",
     "Password of your inexogy account": "您的 inexogy 账户的密码",
-    "Seconds between data polling": "数据轮询间隔（秒）"
+    "Polling": "轮询",
+    "Seconds between data polling": "数据轮询间隔（秒）",
+    "Test connection": "测试连接",
+    "The e-mail address you use to log in to the inexogy portal": "您用于登录 inexogy 门户的电子邮件地址",
+    "The test uses the values entered above, even before you save. The instance must be running.": "即使在保存之前，测试也会使用上面输入的值。该实例必须正在运行。",
+    "Too many requests (HTTP 429): inexogy allows one connection per IP address, try again in a minute": "Too many requests (HTTP 429): inexogy allows one connection per IP address, try again in a minute",
+    "inexogy account": "inexogy账户",
+    "inexogy allows one connection per IP address. Use one instance per inexogy account.": "inexogy 允许每个 IP 地址一个连接。每个 inexogy 帐户使用一个实例。",
+    "inexogy answered with an error: %s": "inexogy 回答错误：%s",
+    "inexogy cannot be reached (network or DNS): %s": "inexogy cannot be reached (network or DNS): %s",
+    "inexogy did not answer within 15 seconds": "inexogy 15 秒内未回复",
+    "inexogy sent an answer the adapter cannot read: %s": "inexogy 发送了一个适配器无法读取的答案：%s"
 }

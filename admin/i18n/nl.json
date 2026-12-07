@@ -1,5 +1,23 @@
 {
+    "1 to 1800 seconds. An empty or invalid value is replaced by 30 seconds.": "1 tot 1800 seconden. Een lege of ongeldige waarde wordt vervangen door 30 seconden.",
+    "Access denied: check the e-mail address and password of your inexogy account": "Toegang geweigerd: controleer het e-mailadres en wachtwoord van uw inexogy-account",
+    "Account and polling": "Account en opiniepeiling",
+    "Connection works with Basic Auth (fallback), meters found: %s": "Verbinding werkt met Basic Auth (fallback), meters gevonden: %s",
+    "Connection works, meters found: %s": "Verbinding werkt, meters gevonden: %s",
     "E-mail address of your inexogy account": "E-mailadres van je inexogy-account",
+    "Enter e-mail address and password first": "Voer eerst het e-mailadres en wachtwoord in",
+    "Overview": "Overzicht",
     "Password of your inexogy account": "Wachtwoord van je inexogy-account",
-    "Seconds between data polling": "Seconden tussen gegevensopvragingen"
+    "Polling": "Polling",
+    "Seconds between data polling": "Seconden tussen gegevensopvragingen",
+    "Test connection": "Verbinding testen",
+    "The e-mail address you use to log in to the inexogy portal": "Het e-mailadres waarmee u inlogt op het inexogy portaal",
+    "The test uses the values entered above, even before you save. The instance must be running.": "De test gebruikt de hierboven ingevoerde waarden, zelfs voordat u opslaat. De instantie moet actief zijn.",
+    "Too many requests (HTTP 429): inexogy allows one connection per IP address, try again in a minute": "Te veel verzoeken (HTTP 429): inexogy staat één verbinding per IP-adres toe, probeer het over een minuut opnieuw",
+    "inexogy account": "inexogy-account",
+    "inexogy allows one connection per IP address. Use one instance per inexogy account.": "inexogy staat één verbinding per IP-adres toe. Gebruik één exemplaar per inexogy-account.",
+    "inexogy answered with an error: %s": "inexogy antwoordde met een fout: %s",
+    "inexogy cannot be reached (network or DNS): %s": "inexogy kan niet worden bereikt (netwerk of DNS): %s",
+    "inexogy did not answer within 15 seconds": "inexogy antwoordde niet binnen 15 seconden",
+    "inexogy sent an answer the adapter cannot read: %s": "inexogy heeft een antwoord gestuurd dat de adapter niet kan lezen: %s"
 }

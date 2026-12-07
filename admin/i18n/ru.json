@@ -1,5 +1,23 @@
 {
+    "1 to 1800 seconds. An empty or invalid value is replaced by 30 seconds.": "От 1 до 1800 секунд. Пустое или недопустимое значение заменяется на 30 секунд.",
+    "Access denied: check the e-mail address and password of your inexogy account": "Доступ запрещен: проверьте адрес электронной почты и пароль вашей учетной записи inexogy.",
+    "Account and polling": "Аккаунт и опрос",
+    "Connection works with Basic Auth (fallback), meters found: %s": "Соединение работает с базовой аутентификацией (резервный вариант), найдены счетчики: %s",
+    "Connection works, meters found: %s": "Соединение работает, счетчики найдены: %s",
     "E-mail address of your inexogy account": "Адрес электронной почты вашей учётной записи inexogy",
+    "Enter e-mail address and password first": "Сначала введите адрес электронной почты и пароль",
+    "Overview": "Обзор",
     "Password of your inexogy account": "Пароль вашей учётной записи inexogy",
-    "Seconds between data polling": "Секунды между запросами данных"
+    "Polling": "Опрос",
+    "Seconds between data polling": "Секунды между запросами данных",
+    "Test connection": "Тестовое соединение",
+    "The e-mail address you use to log in to the inexogy portal": "Адрес электронной почты, который вы используете для входа на портал inexogy.",
+    "The test uses the values entered above, even before you save. The instance must be running.": "Тест использует введенные выше значения еще до сохранения. Экземпляр должен быть запущен.",
+    "Too many requests (HTTP 429): inexogy allows one connection per IP address, try again in a minute": "Слишком много запросов (HTTP 429): inexogy разрешает одно соединение на каждый IP-адрес, повторите попытку через минуту.",
+    "inexogy account": "учетная запись inexogy",
+    "inexogy allows one connection per IP address. Use one instance per inexogy account.": "inexogy допускает одно соединение на каждый IP-адрес. Используйте один экземпляр для каждой учетной записи inexogy.",
+    "inexogy answered with an error: %s": "inexogy ответила с ошибкой: %s",
+    "inexogy cannot be reached (network or DNS): %s": "inexogy недоступен (сеть или DNS): %s",
+    "inexogy did not answer within 15 seconds": "inexogy не ответил в течение 15 секунд",
+    "inexogy sent an answer the adapter cannot read: %s": "inexogy отправил ответ, который адаптер не может прочитать: %s"
 }

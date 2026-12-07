@@ -1,5 +1,23 @@
 {
+    "1 to 1800 seconds. An empty or invalid value is replaced by 30 seconds.": "1 a 1800 segundos. Um valor vazio ou inválido é substituído por 30 segundos.",
+    "Access denied: check the e-mail address and password of your inexogy account": "Acesso negado: verifique o endereço de e-mail e a senha da sua conta inexogy",
+    "Account and polling": "Conta e consulta",
+    "Connection works with Basic Auth (fallback), meters found: %s": "A conexão funciona com autenticação básica (substituição), medidores encontrados: %s",
+    "Connection works, meters found: %s": "A conexão funciona, medidores encontrados: %s",
     "E-mail address of your inexogy account": "Endereço de e-mail da sua conta inexogy",
+    "Enter e-mail address and password first": "Digite o endereço de e-mail e a senha primeiro",
+    "Overview": "Visão geral",
     "Password of your inexogy account": "Senha da sua conta inexogy",
-    "Seconds between data polling": "Segundos entre as consultas de dados"
+    "Polling": "Consulta",
+    "Seconds between data polling": "Segundos entre as consultas de dados",
+    "Test connection": "Conexão de teste",
+    "The e-mail address you use to log in to the inexogy portal": "O endereço de e-mail que você usa para fazer login no portal inexogy",
+    "The test uses the values entered above, even before you save. The instance must be running.": "O teste utiliza os valores inseridos acima, mesmo antes de você salvar. A instância deve estar em execução.",
+    "Too many requests (HTTP 429): inexogy allows one connection per IP address, try again in a minute": "Muitas solicitações (HTTP 429): inexogy permite uma conexão por endereço IP, tente novamente em um minuto",
+    "inexogy account": "conta inexogy",
+    "inexogy allows one connection per IP address. Use one instance per inexogy account.": "inexogy permite uma conexão por endereço IP. Use uma instância por conta inexogy.",
+    "inexogy answered with an error: %s": "inexogy respondeu com um erro: %s",
+    "inexogy cannot be reached (network or DNS): %s": "inexogy não pode ser acessado (rede ou DNS): %s",
+    "inexogy did not answer within 15 seconds": "inexogy não respondeu em 15 segundos",
+    "inexogy sent an answer the adapter cannot read: %s": "inexogy enviou uma resposta que o adaptador não consegue ler: %s"
 }
