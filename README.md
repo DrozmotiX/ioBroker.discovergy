@@ -55,6 +55,7 @@ If you like my work, please feel free to provide a personal donation
 * (DutchmanNL) **FIXED**: An empty, 0 or invalid polling interval no longer causes continuous polling, 30 seconds are used instead ([#424](https://github.com/DrozmotiX/ioBroker.discovergy/issues/424))
 * (DutchmanNL) **FIXED**: `timestamp` is written once per poll instead of twice ([#429](https://github.com/DrozmotiX/ioBroker.discovergy/issues/429))
 * (DutchmanNL) **FIXED**: API requests time out after 15 seconds with a log line instead of blocking the polling for minutes ([#423](https://github.com/DrozmotiX/ioBroker.discovergy/issues/423))
+* (DutchmanNL) **FIXED**: Error messages show the HTTP status and explain it (access denied, too many requests, inexogy outage) instead of always "check your credentials"; log lines name the serial number instead of the internal meter ID; warning if the account has no active meter ([#421](https://github.com/DrozmotiX/ioBroker.discovergy/issues/421))
 * (DutchmanNL) Maintenance: admin translations use the short i18n format (`admin/i18n/{lang}.json`), updated @iobroker/testing to 6.3.2, added contact email to the README copyright line ([#397](https://github.com/DrozmotiX/ioBroker.discovergy/issues/397))
 
 ### 0.8.0 (2026-11-14)

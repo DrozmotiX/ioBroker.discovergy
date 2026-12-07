@@ -10,12 +10,20 @@ const utils = require('@iobroker/adapter-core');
 // Native fetch is available in Node.js 18+
 const stateAttr = require(`${__dirname}/lib/stateAttr.js`);
 const helpers = require(`${__dirname}/lib/helpers.js`);
-const { InexogyApi, isTimeout, REQUEST_TIMEOUT_MS } = require(`${__dirname}/lib/inexogyApi.js`);
+const { InexogyApi, ApiError, isTimeout, REQUEST_TIMEOUT_MS } = require(`${__dirname}/lib/inexogyApi.js`);
 const settings = { Username: '', Password: '', intervall: 30000 },
     warnMessages = {};
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 let isConnected = false;
 let timer = null;
+
+// power fields that are split into a positive consumption and delivery state
+const POWER_SPLIT = {
+    power: { consumption: 'Power_Consumption', delivery: 'Power_Delivery' },
+    power1: { consumption: 'Power_T1_Consumption', delivery: 'Power_T1_Delivery' },
+    power2: { consumption: 'Power_T2_Consumption', delivery: 'Power_T2_Delivery' },
+    power3: { consumption: 'Power_T3_Consumption', delivery: 'Power_T3_Delivery' },
+};
 
 const disableSentry = false; // Ensure to set to true during development !
 
@@ -61,7 +69,7 @@ class Discovergy extends utils.Adapter {
         if (settings.Username !== '' && settings.Password !== '') {
             this.api = new InexogyApi({ username: settings.Username, password: settings.Password });
             // Make a call to Discovergy API and get a list of all meters
-            await this.doDiscovergyCall('meters', '');
+            await this.discoverMeters();
 
             // });
         } else {
@@ -77,140 +85,155 @@ class Discovergy extends utils.Adapter {
         }
     }
 
-    // Get all meters connected to Discovergy account
-    async doDiscovergyCall(endpoint, urlencoded_parameters) {
+    /**
+     * Log an error of an API call with HTTP status, timeout or network error.
+     *
+     * @param {string} context what was requested, e.g. "meter discovery" or "meter 1ESY…"
+     * @param {any} error error thrown by the API client
+     */
+    logApiError(context, error) {
+        if (error instanceof ApiError) {
+            this.log.error(`[${context}] ${error.message}`);
+        } else if (isTimeout(error)) {
+            this.log.error(`[${context}] Request timed out after ${REQUEST_TIMEOUT_MS / 1000} seconds`);
+        } else if (error instanceof SyntaxError) {
+            this.log.error(`[${context}] Invalid answer of the inexogy API: ${error.message}`);
+        } else {
+            this.log.error(`[${context}] ${error}`);
+        }
+    }
+
+    /**
+     * Get all meters connected to the inexogy account, create their objects and start polling.
+     */
+    async discoverMeters() {
+        let meters;
         try {
-            const response = await this.api.get(endpoint, urlencoded_parameters || undefined);
+            meters = await this.api.get('meters');
+        } catch (error) {
+            this.logApiError('meter discovery', error);
+            this.setState('info.connection', false, true);
+            isConnected = false;
+            return;
+        }
 
-            if (response.ok) {
-                // We got a response API is
-                await this.setState('info.connection', true, true);
-                isConnected = true;
+        // We got a response, API is reachable
+        await this.setState('info.connection', true, true);
+        isConnected = true;
+        this.log.debug(JSON.stringify(meters));
 
-                const body = await response.text();
-                // Retrieve all meter objects from Discovergy API
-                const objArray = JSON.parse(body);
-                this.log.debug(JSON.stringify(objArray));
+        for (const meter of Object.values(meters)) {
+            await this.initMeter(meter);
+        }
 
-                // Run truth array off all meter
+        this.log.info('All meters associated to your account discovered, initialise meters');
+        this.log.debug(`All meters : ${JSON.stringify(this.allMeters)}`);
 
-                for (const meters of Object.keys(objArray)) {
-                    // Identify is meter is active and data should be retrieved
-                    if (objArray[meters].firstMeasurementTime != -1) {
-                        // Create device and info channel
-                        this.log.debug(JSON.stringify(objArray[meters]));
+        if (Object.keys(this.allMeters).length === 0) {
+            this.log.warn('No active meter found in your inexogy account, nothing to poll');
+            return;
+        }
 
-                        // Create device only if not already created
-                        const deviceId = objArray[meters]['serialNumber'];
-                        const deviceCommon = {
-                            name: objArray[meters]['name'] || objArray[meters]['serialNumber'],
-                        };
-                        const deviceNative = {
-                            serialNumber: objArray[meters]['serialNumber'],
-                        };
+        await this.dataPolling();
 
-                        // Always ensure device exists first
-                        await this.setObjectNotExistsAsync(deviceId, {
-                            type: 'device',
-                            common: deviceCommon,
-                            native: deviceNative,
-                        });
+        this.log.info(`All meters initialized, polling data every ${settings.intervall / 1000} seconds`);
+    }
 
-                        // Check if device needs update by comparing with in-memory cache
-                        if (
-                            !this.createdObjectsDetails[deviceId] ||
-                            JSON.stringify(this.createdObjectsDetails[deviceId]) !==
-                                JSON.stringify({ common: deviceCommon, native: deviceNative })
-                        ) {
-                            // Device is new or has changes - update it
-                            await this.extendObjectAsync(deviceId, {
-                                type: 'device',
-                                common: deviceCommon,
-                                native: deviceNative,
-                            });
-                            this.createdObjectsDetails[deviceId] = { common: deviceCommon, native: deviceNative };
-                        }
+    /**
+     * Create device, info channel and info states of one meter and register it for polling.
+     *
+     * @param {Record<string, any>} meter meter object of the /meters endpoint
+     */
+    async initMeter(meter) {
+        // Identify is meter is active and data should be retrieved
+        if (meter.firstMeasurementTime == -1) {
+            this.log.debug(`Inactive meter detected, ignoring ${meter.serialNumber}`);
+            return;
+        }
+        this.log.debug(JSON.stringify(meter));
 
-                        // Create info channel only if not already created
-                        const channelId = `${objArray[meters]['serialNumber']}.info`;
-                        const channelCommon = { name: 'info' };
-                        const channelNative = {};
+        // Create device only if not already created
+        const deviceId = meter.serialNumber;
+        const deviceCommon = {
+            name: meter.name || meter.serialNumber,
+        };
+        const deviceNative = {
+            serialNumber: meter.serialNumber,
+        };
 
-                        // Always ensure channel exists first
-                        await this.setObjectNotExistsAsync(channelId, {
-                            type: 'channel',
-                            common: channelCommon,
-                            native: channelNative,
-                        });
+        // Always ensure device exists first
+        await this.setObjectNotExistsAsync(deviceId, {
+            type: 'device',
+            common: deviceCommon,
+            native: deviceNative,
+        });
 
-                        // Check if channel needs update by comparing with in-memory cache
-                        if (
-                            !this.createdObjectsDetails[channelId] ||
-                            JSON.stringify(this.createdObjectsDetails[channelId]) !==
-                                JSON.stringify({ common: channelCommon, native: channelNative })
-                        ) {
-                            // Channel is new or has changes - update it
-                            await this.extendObjectAsync(channelId, {
-                                type: 'channel',
-                                common: channelCommon,
-                                native: channelNative,
-                            });
-                            this.createdObjectsDetails[channelId] = { common: channelCommon, native: channelNative };
-                        }
+        // Check if device needs update by comparing with in-memory cache
+        if (
+            !this.createdObjectsDetails[deviceId] ||
+            JSON.stringify(this.createdObjectsDetails[deviceId]) !==
+                JSON.stringify({ common: deviceCommon, native: deviceNative })
+        ) {
+            // Device is new or has changes - update it
+            await this.extendObjectAsync(deviceId, {
+                type: 'device',
+                common: deviceCommon,
+                native: deviceNative,
+            });
+            this.createdObjectsDetails[deviceId] = { common: deviceCommon, native: deviceNative };
+        }
 
-                        // Create info channel for alle meter devices
-                        for (const infoState in objArray[meters]) {
-                            if (!stateAttr[infoState]) {
-                                this.log.error(
-                                    `State type : ${infoState} unknown, send this information to the developer ==> ${
-                                        infoState
-                                    } : ${JSON.stringify(objArray[meters][infoState])}`,
-                                );
-                            } else {
-                                await this.doStateCreate(
-                                    `${objArray[meters]['serialNumber']}.info.${infoState}`,
-                                    infoState,
-                                    objArray[meters][infoState],
-                                );
-                            }
-                        }
+        // Create info channel only if not already created
+        const channelId = `${meter.serialNumber}.info`;
+        const channelCommon = { name: 'info' };
+        const channelNative = {};
 
-                        // Exclude RLM meters, no values to receive
-                        if (objArray[meters]['type'] !== 'RLM') {
-                            this.allMeters[objArray[meters]['meterId']] = objArray[meters];
-                        }
-                    } else {
-                        this.log.debug(
-                            `Inactive meter detected, ignoring ${objArray[meters]['serialNumber']} | ${objArray[meters]['meterId']}`,
-                        );
-                    }
-                }
+        // Always ensure channel exists first
+        await this.setObjectNotExistsAsync(channelId, {
+            type: 'channel',
+            common: channelCommon,
+            native: channelNative,
+        });
 
-                this.log.info('All meters associated to your account discovered, initialise meters');
-                this.log.debug(`All meters : ${JSON.stringify(this.allMeters)}`);
+        // Check if channel needs update by comparing with in-memory cache
+        if (
+            !this.createdObjectsDetails[channelId] ||
+            JSON.stringify(this.createdObjectsDetails[channelId]) !==
+                JSON.stringify({ common: channelCommon, native: channelNative })
+        ) {
+            // Channel is new or has changes - update it
+            await this.extendObjectAsync(channelId, {
+                type: 'channel',
+                common: channelCommon,
+                native: channelNative,
+            });
+            this.createdObjectsDetails[channelId] = { common: channelCommon, native: channelNative };
+        }
 
-                await this.dataPolling();
-
-                this.log.info(`All meters initialized, polling data every ${settings.intervall / 1000} seconds`);
+        // Create info states for the meter
+        for (const infoState in meter) {
+            if (!stateAttr[infoState]) {
+                this.log.error(
+                    `State type : ${infoState} unknown, send this information to the developer ==> ${
+                        infoState
+                    } : ${JSON.stringify(meter[infoState])}`,
+                );
             } else {
-                // error or non-200 status code
-                this.log.error('Connection_Failed at meter indication run, check your credentials !');
-                this.setState('info.connection', false, true);
+                await this.doStateCreate(`${meter.serialNumber}.info.${infoState}`, infoState, meter[infoState]);
             }
-        } catch (_e) {
-            if (isTimeout(_e)) {
-                this.log.error(`[doDiscovergyCall] Request timed out after ${REQUEST_TIMEOUT_MS / 1000} seconds`);
-            } else {
-                this.log.error(`[doDiscovergyCall] ${_e}`);
-            }
+        }
+
+        // Exclude RLM meters, no values to receive
+        if (meter.type !== 'RLM') {
+            this.allMeters[meter.meterId] = meter;
         }
     }
 
     // Data polling timer, get read values for every meter (Last reading)
     async dataPolling() {
         // Loop on all meter and get data
-        for (const serial in this.allMeters) {
-            await this.doDiscovergyMeter(`last_reading`, serial, this.allMeters[serial].meterId);
+        for (const meterId in this.allMeters) {
+            await this.pollMeter(this.allMeters[meterId]);
         }
 
         // New data polling at intervall time
@@ -222,173 +245,70 @@ class Discovergy extends utils.Adapter {
         }, settings.intervall);
     }
 
-    async doDiscovergyMeter(endpoint, urlencoded_parameters, meterId) {
+    /**
+     * Read the last values of one meter and write them to its states.
+     *
+     * @param {Record<string, any>} meter meter object of the /meters endpoint
+     */
+    async pollMeter(meter) {
+        const stateName = meter.serialNumber;
+        let data;
         try {
-            const stateName = this.allMeters[meterId].serialNumber;
-            const response = await this.api.get(endpoint, { meterId });
-
-            if (response.ok) {
-                // we got a response
-                const body = await response.text();
-
-                try {
-                    this.log.debug(`[doDiscovergyMeter] Data : ${JSON.stringify(body)}`);
-                    const data = JSON.parse(body);
-
-                    if (data.time) {
-                        await this.doStateCreate(`${stateName}.timestamp`, 'timestamp', data.time);
-                    }
-
-                    for (const attributes in data) {
-                        for (const values in data[attributes]) {
-                            if (stateAttr[values] === undefined) {
-                                this.log.error(
-                                    `State type : ${values} unknown, send this information to the developer ==> ${values} : ${JSON.stringify(data[attributes][values])}`,
-                                );
-                            } else {
-                                if (stateAttr[values].type !== undefined) {
-                                    switch (values) {
-                                        case 'power':
-                                            if (data[attributes][values] > 0) {
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_Consumption`,
-                                                    'Power_Consumption',
-                                                    data[attributes][values],
-                                                );
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_Delivery`,
-                                                    'Power_Delivery',
-                                                    0,
-                                                );
-                                            } else {
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_Delivery`,
-                                                    'Power_Delivery',
-                                                    Math.abs(data[attributes][values]),
-                                                );
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_Consumption`,
-                                                    'Power_Consumption',
-                                                    0,
-                                                );
-                                            }
-
-                                            break;
-
-                                        case 'power1':
-                                            if (data[attributes][values] > 0) {
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_T1_Consumption`,
-                                                    'Power_T1_Consumption',
-                                                    data[attributes][values],
-                                                );
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_T1_Delivery`,
-                                                    'Power_T1_Delivery',
-                                                    0,
-                                                );
-                                            } else {
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_T1_Delivery`,
-                                                    'Power_T1_Delivery',
-                                                    Math.abs(data[attributes][values]),
-                                                );
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_T1_Consumption`,
-                                                    'Power_T1_Consumption',
-                                                    0,
-                                                );
-                                            }
-
-                                            break;
-
-                                        case 'power2':
-                                            if (data[attributes][values] > 0) {
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_T2_Consumption`,
-                                                    'Power_T2_Consumption',
-                                                    data[attributes][values],
-                                                );
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_T2_Delivery`,
-                                                    'Power_T2_Delivery',
-                                                    0,
-                                                );
-                                            } else {
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_T2_Delivery`,
-                                                    'Power_T2_Delivery',
-                                                    Math.abs(data[attributes][values]),
-                                                );
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_T2_Consumption`,
-                                                    'Power_T2_Consumption',
-                                                    0,
-                                                );
-                                            }
-
-                                            break;
-
-                                        case 'power3':
-                                            if (data[attributes][values] > 0) {
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_T3_Consumption`,
-                                                    'Power_T3_Consumption',
-                                                    data[attributes][values],
-                                                );
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_T3_Delivery`,
-                                                    'Power_T3_Delivery',
-                                                    0,
-                                                );
-                                            } else {
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_T3_Delivery`,
-                                                    'Power_T3_Delivery',
-                                                    Math.abs(data[attributes][values]),
-                                                );
-                                                await this.doStateCreate(
-                                                    `${stateName}.Power_T3_Consumption`,
-                                                    'Power_T3_Consumption',
-                                                    0,
-                                                );
-                                            }
-
-                                            break;
-
-                                        default:
-                                            await this.doStateCreate(
-                                                `${stateName}.${values}`,
-                                                values,
-                                                data[attributes][values],
-                                            );
-                                    }
-                                }
-                            }
-                        }
-                    }
-                } catch {
-                    this.log.error(`[doDiscovergyMeter Response] Error retrieving information for : ${meterId}`);
-                    this.setState('info.connection', false, true);
-                    isConnected = false;
-                }
-
-                this.setState('info.connection', true, true);
-                isConnected = true;
-            } else {
-                // error or non-200 status code
-                this.log.error(`[doDiscovergyMeter] Error retrieving information for : ${meterId}`);
-                this.setState('info.connection', false, true);
-                isConnected = false;
-            }
+            data = await this.api.get('last_reading', { meterId: meter.meterId });
+            this.log.debug(`[doDiscovergyMeter] Data : ${JSON.stringify(data)}`);
         } catch (error) {
-            if (isTimeout(error)) {
-                this.log.error(`[doDiscovergyMeter] Request timed out after ${REQUEST_TIMEOUT_MS / 1000} seconds`);
-            } else {
-                this.log.error(`[doDiscovergyMeter] ${error}`);
-            }
+            this.logApiError(`meter ${stateName}`, error);
             this.setState('info.connection', false, true);
             isConnected = false;
+            return;
+        }
+
+        try {
+            await this.writeReading(stateName, data);
+            this.setState('info.connection', true, true);
+            isConnected = true;
+        } catch (error) {
+            this.log.error(`[meter ${stateName}] Error processing values: ${error}`);
+            this.setState('info.connection', false, true);
+            isConnected = false;
+        }
+    }
+
+    /**
+     * Write the values of one /last_reading answer.
+     *
+     * @param {string} stateName folder of the meter (serial number)
+     * @param {{time?: number, values?: Record<string, number>}} data answer of /last_reading
+     */
+    async writeReading(stateName, data) {
+        if (data.time) {
+            await this.doStateCreate(`${stateName}.timestamp`, 'timestamp', data.time);
+        }
+
+        const values = data.values || {};
+        for (const field in values) {
+            const value = values[field];
+            if (stateAttr[field] === undefined) {
+                this.log.error(
+                    `State type : ${field} unknown, send this information to the developer ==> ${field} : ${JSON.stringify(value)}`,
+                );
+                continue;
+            }
+            if (stateAttr[field].type === undefined) {
+                continue;
+            }
+            const split = POWER_SPLIT[field];
+            if (split) {
+                // Split power into positive consumption and delivery values
+                await this.doStateCreate(`${stateName}.${split.consumption}`, split.consumption, value > 0 ? value : 0);
+                await this.doStateCreate(
+                    `${stateName}.${split.delivery}`,
+                    split.delivery,
+                    value > 0 ? 0 : Math.abs(value),
+                );
+            } else {
+                await this.doStateCreate(`${stateName}.${field}`, field, value);
+            }
         }
     }
 

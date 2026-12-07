@@ -17,3 +17,17 @@ describe('helpers', () => {
         });
     });
 });
+
+describe('describeHttpError', () => {
+    it('explains the status', () => {
+        expect(helpers.describeHttpError(401, '')).to.match(/^HTTP 401: access denied/);
+        expect(helpers.describeHttpError(403)).to.match(/access denied/);
+        expect(helpers.describeHttpError(429, 'Too Many Requests')).to.match(/too many requests.*response: Too Many Requests/);
+        expect(helpers.describeHttpError(504, '<html>\n gateway  </html>')).to.match(/not available.*response: <html> gateway <\/html>/);
+        expect(helpers.describeHttpError(400, 'x')).to.match(/unexpected answer/);
+    });
+
+    it('shortens long answers', () => {
+        expect(helpers.shorten('a'.repeat(300))).to.have.length(201);
+    });
+});
