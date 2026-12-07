@@ -13,7 +13,6 @@ const helpers = require(`${__dirname}/lib/helpers.js`);
 const { InexogyApi, ApiError, isTimeout, REQUEST_TIMEOUT_MS } = require(`${__dirname}/lib/inexogyApi.js`);
 const settings = { Username: '', Password: '', intervall: 30000 },
     warnMessages = {};
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 let isConnected = false;
 let timer = null;
 let discoveryTimer = null;
@@ -88,6 +87,18 @@ class Discovergy extends utils.Adapter {
     }
 
     /**
+     * Set info.connection, only written when the value changes.
+     *
+     * @param {boolean} connected true if the last polling round was successful for all meters
+     */
+    setConnected(connected) {
+        if (connected !== isConnected) {
+            isConnected = connected;
+            this.setState('info.connection', connected, true);
+        }
+    }
+
+    /**
      * Log an error of an API call with HTTP status, timeout or network error.
      *
      * @param {string} context what was requested, e.g. "meter discovery" or "meter 1ESY…"
@@ -136,17 +147,13 @@ class Discovergy extends utils.Adapter {
             meters = await this.api.get('meters');
         } catch (error) {
             this.logApiError('meter discovery', error);
-            this.setState('info.connection', false, true);
-            isConnected = false;
+            this.setConnected(false);
             return {
                 ok: false,
                 status: error instanceof ApiError ? /** @type {ApiError} */ (error).status : undefined,
             };
         }
 
-        // We got a response, API is reachable
-        await this.setState('info.connection', true, true);
-        isConnected = true;
         this.log.debug(JSON.stringify(meters));
 
         for (const meter of Object.values(meters)) {
@@ -163,6 +170,8 @@ class Discovergy extends utils.Adapter {
 
         if (Object.keys(this.allMeters).length === 0) {
             this.log.warn('No active meter found in your inexogy account, nothing to poll');
+            // the API is reachable and the credentials are fine
+            this.setConnected(true);
             return { ok: true };
         }
 
@@ -264,9 +273,13 @@ class Discovergy extends utils.Adapter {
 
     // Data polling timer, get read values for every meter (Last reading)
     async dataPolling() {
-        // Loop on all meter and get data
+        // Loop on all meter and get data; info.connection is only true if every meter delivered data
+        let allOk = true;
         for (const meterId in this.allMeters) {
             const result = await this.pollMeter(this.allMeters[meterId]);
+            if (result !== 'ok') {
+                allOk = false;
+            }
             if (result === 'rateLimited') {
                 // inexogy allows one connection per IP, further requests in this round would be rejected as well
                 this.log.warn(
@@ -275,6 +288,7 @@ class Discovergy extends utils.Adapter {
                 break;
             }
         }
+        this.setConnected(allOk);
 
         // New data polling at intervall time
         if (timer) {
@@ -298,8 +312,6 @@ class Discovergy extends utils.Adapter {
             data = await this.api.get('last_reading', { meterId: meter.meterId });
             this.log.debug(`[doDiscovergyMeter] Data : ${JSON.stringify(data)}`);
         } catch (error) {
-            this.setState('info.connection', false, true);
-            isConnected = false;
             if (error instanceof ApiError && /** @type {ApiError} */ (error).status === 429) {
                 return 'rateLimited';
             }
@@ -309,13 +321,9 @@ class Discovergy extends utils.Adapter {
 
         try {
             await this.writeReading(stateName, data);
-            this.setState('info.connection', true, true);
-            isConnected = true;
             return 'ok';
         } catch (error) {
             this.log.error(`[meter ${stateName}] Error processing values: ${error}`);
-            this.setState('info.connection', false, true);
-            isConnected = false;
             return 'error';
         }
     }

@@ -58,6 +58,7 @@ If you like my work, please feel free to provide a personal donation
 * (DutchmanNL) **FIXED**: Error messages show the HTTP status and explain it (access denied, too many requests, inexogy outage) instead of always "check your credentials"; log lines name the serial number instead of the internal meter ID; warning if the account has no active meter ([#421](https://github.com/DrozmotiX/ioBroker.discovergy/issues/421))
 * (DutchmanNL) **FIXED**: On HTTP 429 (too many requests) the current polling round is aborted and continued with the next regular round ([#425](https://github.com/DrozmotiX/ioBroker.discovergy/issues/425))
 * (DutchmanNL) **FIXED**: If the meter list cannot be read at startup (no internet, inexogy outage), the adapter retries after 1, 5, 15 and then every 30 minutes instead of staying idle until restart; an error with one meter no longer stops the others ([#420](https://github.com/DrozmotiX/ioBroker.discovergy/issues/420))
+* (DutchmanNL) **FIXED**: `info.connection` is only true after a polling round in which every active meter delivered data, errors are no longer hidden by an immediate reset to true ([#422](https://github.com/DrozmotiX/ioBroker.discovergy/issues/422))
 * (DutchmanNL) Maintenance: admin translations use the short i18n format (`admin/i18n/{lang}.json`), updated @iobroker/testing to 6.3.2, added contact email to the README copyright line ([#397](https://github.com/DrozmotiX/ioBroker.discovergy/issues/397))
 
 ### 0.8.0 (2026-11-14)
