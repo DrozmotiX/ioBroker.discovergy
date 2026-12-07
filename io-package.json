@@ -151,6 +151,7 @@
         "dsn": "https://4d2add59a0e74f6cae5b8be0f2bd3eaf@sentry.iobroker.net/21"
       }
     },
+    "messagebox": true,
     "adminUI": {
       "config": "json"
     },
@@ -161,7 +162,7 @@
     ],
     "globalDependencies": [
       {
-        "admin": ">=7.8.23"
+        "admin": ">=8.0.0"
       }
     ]
   },
