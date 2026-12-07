@@ -11,8 +11,7 @@ const utils = require('@iobroker/adapter-core');
 const stateAttr = require(`${__dirname}/lib/stateAttr.js`);
 const helpers = require(`${__dirname}/lib/helpers.js`);
 const { InexogyApi, ApiError, isTimeout, REQUEST_TIMEOUT_MS } = require(`${__dirname}/lib/inexogyApi.js`);
-const settings = { Username: '', Password: '', intervall: 30000 },
-    warnMessages = {};
+const settings = { Username: '', Password: '', intervall: 30000 };
 let isConnected = false;
 let timer = null;
 let discoveryTimer = null;
@@ -43,6 +42,8 @@ class Discovergy extends utils.Adapter {
         });
         this.allMeters = {};
         this.meterRefreshDue = false;
+        this.unknownFields = new Set();
+        this.unknownFieldsSummarized = false;
         this.createdObjectsDetails = {}; // Track created devices and channels
         this.on('ready', this.onReady.bind(this));
         this.on('unload', this.onUnload.bind(this));
@@ -87,6 +88,24 @@ class Discovergy extends utils.Adapter {
                 process.exit(exitCode);
             }
         }
+    }
+
+    /**
+     * Report a field of the inexogy API that has no definition in lib/stateAttr.js:
+     * one warning per field and start, Sentry report with the field name (without value).
+     *
+     * @param {string} field field name
+     * @param {unknown} value value as received (only logged locally)
+     */
+    reportUnknownField(field, value) {
+        if (this.unknownFields.has(field)) {
+            return;
+        }
+        this.unknownFields.add(field);
+        this.log.warn(
+            `Field "${field}" of the inexogy API is not yet known to this adapter, stored as raw value without unit (value: ${JSON.stringify(value)}). Please report it in a GitHub issue`,
+        );
+        this.sendSentry(`Unknown inexogy field: ${field}`);
     }
 
     /**
@@ -264,14 +283,9 @@ class Discovergy extends utils.Adapter {
         // Create info states for the meter
         for (const infoState in meter) {
             if (!stateAttr[infoState]) {
-                this.log.error(
-                    `State type : ${infoState} unknown, send this information to the developer ==> ${
-                        infoState
-                    } : ${JSON.stringify(meter[infoState])}`,
-                );
-            } else {
-                await this.doStateCreate(`${meter.serialNumber}.info.${infoState}`, infoState, meter[infoState]);
+                this.reportUnknownField(infoState, meter[infoState]);
             }
+            await this.doStateCreate(`${meter.serialNumber}.info.${infoState}`, infoState, meter[infoState]);
         }
 
         // RLM meters are polled like all others: they deliver live values (checked with the inexogy demo account)
@@ -300,6 +314,16 @@ class Discovergy extends utils.Adapter {
             }
         }
         this.setConnected(allOk);
+
+        if (!this.unknownFieldsSummarized) {
+            // one summary line after the first round
+            this.unknownFieldsSummarized = true;
+            if (this.unknownFields.size > 0) {
+                this.log.info(
+                    `Fields not yet known to this adapter (stored as raw values): ${[...this.unknownFields].join(', ')}`,
+                );
+            }
+        }
 
         // New data polling at intervall time
         if (timer) {
@@ -354,12 +378,9 @@ class Discovergy extends utils.Adapter {
         for (const field in values) {
             const value = values[field];
             if (stateAttr[field] === undefined) {
-                this.log.error(
-                    `State type : ${field} unknown, send this information to the developer ==> ${field} : ${JSON.stringify(value)}`,
-                );
-                continue;
-            }
-            if (stateAttr[field].type === undefined) {
+                // store the raw value, so nothing gets lost until the field is defined
+                this.reportUnknownField(field, value);
+                await this.doStateCreate(`${stateName}.${field}`, field, value);
                 continue;
             }
             const split = POWER_SPLIT[field];
@@ -384,21 +405,9 @@ class Discovergy extends utils.Adapter {
             value = JSON.stringify(value);
         }
 
-        // Try to get details from state lib, if not use defaults. throw warning if states is not known in attribute list
+        // Details from the state definitions; unknown fields get a generic raw value state
         const common = {};
-        if (!stateAttr[name]) {
-            const warnMessage = `State attribute definition missing for ${name}`;
-            if (warnMessages[name] !== warnMessage) {
-                warnMessages[name] = warnMessage;
-                console.warn(warnMessage);
-                this.log.warn(warnMessage);
-
-                // Send information to Sentry
-                this.sendSentry(warnMessage);
-            }
-        }
-
-        common.name = stateAttr[name] !== undefined ? stateAttr[name].name || name : name;
+        common.name = stateAttr[name] !== undefined ? stateAttr[name].name || name : `${name} (raw, not yet supported)`;
         common.type = typeof value;
         common.role = stateAttr[name] !== undefined ? stateAttr[name].role || 'state' : 'state';
         common.read = true;
@@ -483,8 +492,15 @@ class Discovergy extends utils.Adapter {
             if (this.supportsFeature && this.supportsFeature('PLUGINS')) {
                 const sentryInstance = this.getPluginInstance('sentry');
                 if (sentryInstance) {
-                    this.log.info(`[Error caught and sent to Sentry, thank you for collaborating!] error: ${msg}`);
-                    sentryInstance.getSentryObject().captureException(msg);
+                    const sentry = sentryInstance.getSentryObject();
+                    if (sentry) {
+                        this.log.debug(`[Sentry] reported: ${msg}`);
+                        if (typeof sentry.captureMessage === 'function') {
+                            sentry.captureMessage(msg, 'warning');
+                        } else {
+                            sentry.captureException(new Error(msg));
+                        }
+                    }
                 }
             }
         } else {
