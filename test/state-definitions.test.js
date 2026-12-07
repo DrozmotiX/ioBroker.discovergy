@@ -144,3 +144,11 @@ describe('State Definitions', () => {
         expect(stateAttr.gatewayStatus).to.have.property('type', 'number');
     });
 });
+
+describe('Signed power state', () => {
+    it('Power and power are defined in W with factor 1000', () => {
+        for (const key of ['Power', 'power']) {
+            expect(stateAttr[key]).to.include({ unit: 'W', factor: 1000, role: 'value.power' });
+        }
+    });
+});

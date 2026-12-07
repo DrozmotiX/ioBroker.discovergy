@@ -384,6 +384,10 @@ class Discovergy extends utils.Adapter {
                 continue;
             }
             const split = POWER_SPLIT[field];
+            if (field === 'power') {
+                // total power with sign: consumption positive, feed-in negative
+                await this.doStateCreate(`${stateName}.Power`, 'Power', value);
+            }
             if (split) {
                 // Split power into positive consumption and delivery values
                 await this.doStateCreate(`${stateName}.${split.consumption}`, split.consumption, value > 0 ? value : 0);

@@ -65,6 +65,7 @@ If you like my work, please feel free to provide a personal donation
 * (DutchmanNL) **FIXED**: Meters with type RLM are no longer skipped, RLM meters deliver live values like all others ([#434](https://github.com/DrozmotiX/ioBroker.discovergy/issues/434))
 * (DutchmanNL) **FIXED**: Object properties are no longer overwritten on every start; the adapter only writes a property if its own default changed, your changes to name, role, unit or write flag stay (the first start with this version updates the objects once) ([#432](https://github.com/DrozmotiX/ioBroker.discovergy/issues/432))
 * (DutchmanNL) **ENHANCED**: Fields of the inexogy API that are not yet known are stored as raw value states (role `state`, no unit, no factor) instead of being dropped; the warning appears once per field and start instead of an error in every polling round, plus one summary line, and the field name is reported via Sentry ([#435](https://github.com/DrozmotiX/ioBroker.discovergy/issues/435))
+* (DutchmanNL) **NEW**: State `Power` with the total power in W including sign (consumption positive, feed-in negative), e.g. for zero export control; `Power_Consumption` and `Power_Delivery` stay ([#438](https://github.com/DrozmotiX/ioBroker.discovergy/issues/438))
 * (DutchmanNL) Maintenance: admin translations use the short i18n format (`admin/i18n/{lang}.json`), updated @iobroker/testing to 6.3.2, added contact email to the README copyright line ([#397](https://github.com/DrozmotiX/ioBroker.discovergy/issues/397))
 
 ### 0.8.0 (2026-11-14)
