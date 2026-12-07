@@ -1,37 +1,46 @@
-![alt text](https://raw.githubusercontent.com/DrozmotiX/ioBroker.discovergy/master/admin/Discovergy_logo.png)
-![alt text](https://travis-ci.org/DrozmotiX/ioBroker.discovergy.svg?branch=master)
-![Number of Installations](http://iobroker.live/badges/discovergy-installed.svg) ![Number of Installations](http://iobroker.live/badges/discovergy-stable.svg) [![NPM version](http://img.shields.io/npm/v/iobroker.discovergy.svg)](https://www.npmjs.com/package/iobroker.discovergy)
-[![Downloads](https://img.shields.io/npm/dm/iobroker.discovergy.svg)](https://www.npmjs.com/package/iobroker.discovergy)
+![Logo](admin/Discovergy_logo.png)
 
+[![NPM version](https://img.shields.io/npm/v/iobroker.discovergy.svg)](https://www.npmjs.com/package/iobroker.discovergy)
+[![Downloads](https://img.shields.io/npm/dm/iobroker.discovergy.svg)](https://www.npmjs.com/package/iobroker.discovergy)
+![Number of Installations](https://iobroker.live/badges/discovergy-installed.svg)
+![Number of Installations](https://iobroker.live/badges/discovergy-stable.svg)
+[![Test and Release](https://github.com/DrozmotiX/ioBroker.discovergy/actions/workflows/test-and-release.yml/badge.svg)](https://github.com/DrozmotiX/ioBroker.discovergy/actions/workflows/test-and-release.yml)
 
 # ioBroker.discovergy
 
-This is an ioBroker adapter for your Discovergy Power measurement meter.
-It uses the Discovergy API to read data of your meters and synchronise it's current values to ioBroker.
+Reads the live values of your inexogy (formerly Discovergy) smart meters into ioBroker: meter readings for consumption and feed-in, power, voltage, current and more, polled from the [inexogy API](https://api.inexogy.com/docs/).
 
-https://api.discovergy.com/docs/
+## Requirements
+
+- An inexogy account with at least one meter
+- js-controller 6.0.11 or newer, Admin 7.8.23 or newer, Node.js 22 or newer
+
+## Setup
+
+1. Install the adapter from the ioBroker admin (stable repository).
+2. In the instance settings, enter the **e-mail address and password of your inexogy account** (the same as for the inexogy web portal).
+3. Choose the polling interval in seconds (default 30, 1 to 1800).
+
+The adapter creates one folder per meter (named after the serial number) with its values and an `info` channel with the meter details.
+
+Use one instance per inexogy account. inexogy allows only one concurrent connection per public IP address, several instances or other API clients behind the same IP can cause "too many requests" errors.
+
+## Documentation
+
+A detailed user documentation (German first, English afterwards) is in preparation in the [`docs`](docs/) folder.
+
+## Unknown values
+
+inexogy adds new fields from time to time. If the log shows a warning about an unknown field, the adapter still works. Please open an [issue](https://github.com/DrozmotiX/ioBroker.discovergy/issues) with the field name and the value from the log so the field can get a proper name, unit and factor.
 
 ## Sentry
-**This adapter uses Sentry libraries to automatically report exceptions and code errors to the developers.** For more details and for information how to disable the error reporting see [Sentry-Plugin Documentation](https://github.com/ioBroker/plugin-sentry#plugin-sentry)! Sentry reporting is used starting with js-controller 3.0.
 
-Please feel free to add issue for your wanted functionality or problems you see so i can take a look at it !
-
-Remark : I don't have all possible devices and also the demo-account does not provide all existing values devices can provide.
-If you receive the following error :
-
-				Information received from Discovergy which is not yet part of this adapter"
-				"Send this information to developer : xxxxx
-
-Please go to your logfile and download it, create an issue here on github with the provided values.
-Do not copy-paste from Admin webinterface, information is missing here which i need !
-
-You can test this adapter by using the demo credentials of discovergy (or with your own :-)):
-username = demo@inexogy.com
-pass = demo
+**This adapter uses Sentry libraries to automatically report exceptions and code errors to the developers.** For more details and for information how to disable the error reporting see [Sentry-Plugin Documentation](https://github.com/ioBroker/plugin-sentry#plugin-sentry)!
 
 ## Support me
-If you like my work, please feel free to provide a personal donation  
-(this is an personal Donate link for DutchmanNL, no relation to the ioBroker Project !)  
+
+If you like my work, please feel free to provide a personal donation
+(this is an personal Donate link for DutchmanNL, no relation to the ioBroker Project !)
 [![Donate](https://raw.githubusercontent.com/DrozmotiX/ioBroker.wled/master/admin/button.png)](http://paypal.me/DutchmanNL)
 
 ## Changelog
@@ -41,6 +50,7 @@ If you like my work, please feel free to provide a personal donation
     ### __WORK IN PROGRESS__
 -->
 ### __WORK IN PROGRESS__
+* (DutchmanNL) **FIXED**: README updated: inexogy API link, requirements, setup with the inexogy e-mail address, Travis badge removed ([#427](https://github.com/DrozmotiX/ioBroker.discovergy/issues/427))
 * (DutchmanNL) Maintenance: admin translations use the short i18n format (`admin/i18n/{lang}.json`), updated @iobroker/testing to 6.3.2, added contact email to the README copyright line ([#397](https://github.com/DrozmotiX/ioBroker.discovergy/issues/397))
 
 ### 0.8.0 (2026-11-14)
