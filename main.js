@@ -355,7 +355,7 @@ class Discovergy extends utils.Adapter {
         }
 
         try {
-            await this.writeReading(stateName, data);
+            await this.writeReading(meter, data);
             return 'ok';
         } catch (error) {
             this.log.error(`[meter ${stateName}] Error processing values: ${error}`);
@@ -366,10 +366,13 @@ class Discovergy extends utils.Adapter {
     /**
      * Write the values of one /last_reading answer.
      *
-     * @param {string} stateName folder of the meter (serial number)
+     * @param {Record<string, any>} meter meter object of the /meters endpoint
      * @param {{time?: number, values?: Record<string, number>}} data answer of /last_reading
      */
-    async writeReading(stateName, data) {
+    async writeReading(meter, data) {
+        const stateName = meter.serialNumber;
+        // energy values are divided by the kWhScalingFactor of the meter (see API documentation of /last_reading)
+        const energyDivisor = helpers.energyDivisor(meter.kWhScalingFactor);
         if (data.time) {
             await this.doStateCreate(`${stateName}.timestamp`, 'timestamp', data.time);
         }
@@ -397,12 +400,20 @@ class Discovergy extends utils.Adapter {
                     value > 0 ? 0 : Math.abs(value),
                 );
             } else {
-                await this.doStateCreate(`${stateName}.${field}`, field, value);
+                await this.doStateCreate(`${stateName}.${field}`, field, value, energyDivisor);
             }
         }
     }
 
-    async doStateCreate(stateName, name, value) {
+    /**
+     * Create or update a state object and write the value.
+     *
+     * @param {string} stateName state ID without namespace
+     * @param {string} name field name (key in lib/stateAttr.js)
+     * @param {any} value raw value of the API
+     * @param {number} [energyDivisor] kWhScalingFactor of the meter for energy values
+     */
+    async doStateCreate(stateName, name, value, energyDivisor) {
         // Strinfnify value if needed
 
         if (typeof value === 'object') {
@@ -418,14 +429,23 @@ class Discovergy extends utils.Adapter {
         common.unit = stateAttr[name] !== undefined ? stateAttr[name].unit || '' : '';
         common.write = stateAttr[name] !== undefined ? stateAttr[name].write || false : false;
 
-        await this.ensureObject(stateName, 'state', common);
+        const attr = stateAttr[name];
+        let factor = attr && attr.factor;
+        /** @type {Record<string, any>} */
+        const native = {};
+        if (attr && attr.scaling === 'kWh' && energyDivisor) {
+            factor = energyDivisor;
+            // remember the divisor, a later change of the factor must not look like a decreasing meter reading
+            native.kWhScalingFactor = energyDivisor;
+        }
+
+        await this.ensureObject(stateName, 'state', common, native);
 
         // Handle calculation factor and set state
-        if (!stateAttr[name] || !stateAttr[name].factor) {
+        if (!factor || typeof value !== 'number') {
             this.setState(stateName, { val: value, ack: true });
         } else {
-            const calcValue = value / stateAttr[name].factor;
-            this.setState(stateName, { val: calcValue, ack: true });
+            this.setState(stateName, { val: value / factor, ack: true });
         }
     }
 

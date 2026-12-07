@@ -86,3 +86,17 @@ describe('objectUpdate', () => {
         expect(helpers.objectUpdate(obj, defaults, { scale: 2 }).native).to.deep.include({ scale: 2 });
     });
 });
+
+describe('energyDivisor', () => {
+    it('uses the kWhScalingFactor of the meter', () => {
+        expect(helpers.energyDivisor(10000000000)).to.equal(10000000000);
+        expect(helpers.energyDivisor(500000000)).to.equal(500000000);
+        expect(helpers.energyDivisor('20000000000')).to.equal(20000000000);
+    });
+
+    it('falls back to 10^10', () => {
+        for (const value of [undefined, null, 0, -1, 'x']) {
+            expect(helpers.energyDivisor(value)).to.equal(10000000000);
+        }
+    });
+});

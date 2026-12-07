@@ -18,7 +18,7 @@ describe('State Definitions', () => {
 
     it('should have all required energy states defined with correct factors', () => {
         const energyStates = ['energy', 'energy1', 'energy2', 'energy3', 'energyOut', 'energyOut1'];
-        
+
         energyStates.forEach(state => {
             expect(stateAttr).to.have.property(state);
             expect(stateAttr[state]).to.have.property('factor', 10000000000);
@@ -36,7 +36,7 @@ describe('State Definitions', () => {
 
         it('should have all power factor states defined', () => {
             const powerFactorStates = ['powerFactor', 'phase1PowerFactor', 'phase2PowerFactor', 'phase3PowerFactor'];
-            
+
             powerFactorStates.forEach(state => {
                 expect(stateAttr).to.have.property(state);
                 expect(stateAttr[state]).to.have.property('type', 'number');
@@ -45,8 +45,13 @@ describe('State Definitions', () => {
         });
 
         it('should have all apparent power states defined', () => {
-            const apparentPowerStates = ['apparentPower', 'phase1ApparentPower', 'phase2ApparentPower', 'phase3ApparentPower'];
-            
+            const apparentPowerStates = [
+                'apparentPower',
+                'phase1ApparentPower',
+                'phase2ApparentPower',
+                'phase3ApparentPower',
+            ];
+
             apparentPowerStates.forEach(state => {
                 expect(stateAttr).to.have.property(state);
                 expect(stateAttr[state]).to.have.property('type', 'number');
@@ -56,8 +61,13 @@ describe('State Definitions', () => {
         });
 
         it('should have all reactive power states defined', () => {
-            const reactivePowerStates = ['reactivePower', 'phase1ReactivePower', 'phase2ReactivePower', 'phase3ReactivePower'];
-            
+            const reactivePowerStates = [
+                'reactivePower',
+                'phase1ReactivePower',
+                'phase2ReactivePower',
+                'phase3ReactivePower',
+            ];
+
             reactivePowerStates.forEach(state => {
                 expect(stateAttr).to.have.property(state);
                 expect(stateAttr[state]).to.have.property('type', 'number');
@@ -68,7 +78,7 @@ describe('State Definitions', () => {
 
         it('should have all current states defined', () => {
             const currentStates = ['phase1Current', 'phase2Current', 'phase3Current'];
-            
+
             currentStates.forEach(state => {
                 expect(stateAttr).to.have.property(state);
                 expect(stateAttr[state]).to.have.property('type', 'number');
@@ -89,10 +99,18 @@ describe('State Definitions', () => {
 
         it('should have all reactive energy states defined', () => {
             const reactiveEnergyStates = [
-                'reactiveEnergy', 'reactiveEnergy1', 'reactiveEnergy2', 'reactiveEnergy3', 'reactiveEnergy4',
-                'reactiveEnergyOut', 'reactiveEnergyOut1', 'reactiveEnergyOut2', 'reactiveEnergyOut3', 'reactiveEnergyOut4'
+                'reactiveEnergy',
+                'reactiveEnergy1',
+                'reactiveEnergy2',
+                'reactiveEnergy3',
+                'reactiveEnergy4',
+                'reactiveEnergyOut',
+                'reactiveEnergyOut1',
+                'reactiveEnergyOut2',
+                'reactiveEnergyOut3',
+                'reactiveEnergyOut4',
             ];
-            
+
             reactiveEnergyStates.forEach(state => {
                 expect(stateAttr).to.have.property(state);
                 expect(stateAttr[state]).to.have.property('type', 'number');
@@ -103,12 +121,18 @@ describe('State Definitions', () => {
 
         it('should have all capacitive reactive energy states defined', () => {
             const capacitiveStates = [
-                'capacitiveReactiveEnergy', 'capacitiveReactiveEnergy1', 'capacitiveReactiveEnergy2', 
-                'capacitiveReactiveEnergy3', 'capacitiveReactiveEnergy4',
-                'capacitiveReactiveEnergyOut', 'capacitiveReactiveEnergyOut1', 'capacitiveReactiveEnergyOut2', 
-                'capacitiveReactiveEnergyOut3', 'capacitiveReactiveEnergyOut4'
+                'capacitiveReactiveEnergy',
+                'capacitiveReactiveEnergy1',
+                'capacitiveReactiveEnergy2',
+                'capacitiveReactiveEnergy3',
+                'capacitiveReactiveEnergy4',
+                'capacitiveReactiveEnergyOut',
+                'capacitiveReactiveEnergyOut1',
+                'capacitiveReactiveEnergyOut2',
+                'capacitiveReactiveEnergyOut3',
+                'capacitiveReactiveEnergyOut4',
             ];
-            
+
             capacitiveStates.forEach(state => {
                 expect(stateAttr).to.have.property(state);
                 expect(stateAttr[state]).to.have.property('type', 'number');
@@ -119,12 +143,18 @@ describe('State Definitions', () => {
 
         it('should have all inductive reactive energy states defined', () => {
             const inductiveStates = [
-                'inductiveReactiveEnergy', 'inductiveReactiveEnergy1', 'inductiveReactiveEnergy2', 
-                'inductiveReactiveEnergy3', 'inductiveReactiveEnergy4',
-                'inductiveReactiveEnergyOut', 'inductiveReactiveEnergyOut1', 'inductiveReactiveEnergyOut2', 
-                'inductiveReactiveEnergyOut3', 'inductiveReactiveEnergyOut4'
+                'inductiveReactiveEnergy',
+                'inductiveReactiveEnergy1',
+                'inductiveReactiveEnergy2',
+                'inductiveReactiveEnergy3',
+                'inductiveReactiveEnergy4',
+                'inductiveReactiveEnergyOut',
+                'inductiveReactiveEnergyOut1',
+                'inductiveReactiveEnergyOut2',
+                'inductiveReactiveEnergyOut3',
+                'inductiveReactiveEnergyOut4',
             ];
-            
+
             inductiveStates.forEach(state => {
                 expect(stateAttr).to.have.property(state);
                 expect(stateAttr[state]).to.have.property('type', 'number');
@@ -149,6 +179,16 @@ describe('Signed power state', () => {
     it('Power and power are defined in W with factor 1000', () => {
         for (const key of ['Power', 'power']) {
             expect(stateAttr[key]).to.include({ unit: 'W', factor: 1000, role: 'value.power' });
+        }
+    });
+});
+
+describe('Energy scaling', () => {
+    it('all definitions with factor 10^10 use the kWhScalingFactor of the meter', () => {
+        for (const [key, attr] of Object.entries(stateAttr)) {
+            if (attr.factor === 10000000000) {
+                expect(attr, key).to.have.property('scaling', 'kWh');
+            }
         }
     });
 });
