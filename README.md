@@ -13,13 +13,15 @@ Reads the live values of your inexogy (formerly Discovergy) smart meters into io
 ## Requirements
 
 - An inexogy account with at least one meter
-- js-controller 6.0.11 or newer, Admin 7.8.23 or newer, Node.js 22 or newer
+- js-controller 6.0.11 or newer, Admin 8.0.0 or newer, Node.js 22 or newer
 
 ## Setup
 
 1. Install the adapter from the ioBroker admin (stable repository).
 2. In the instance settings, enter the **e-mail address and password of your inexogy account** (the same as for the inexogy web portal).
 3. Choose the polling interval in seconds (default 30, 1 to 1800).
+
+No meter yet? You can test the adapter with the public inexogy demo account, see [Can I test the adapter with the demo account?](docs/en/01.erste-schritte/01.installation-und-einrichtung.md#test-adapter-own-meter-using).
 
 The adapter creates one folder per meter (named after the serial number) with its values and an `info` channel with the meter details.
 
