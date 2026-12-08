@@ -1,8 +1,23 @@
 {
-    "Password": "Password",
+    "Overview": "Overview",
+    "Account and polling": "Account and polling",
+    "inexogy account": "inexogy account",
+    "E-mail address of your inexogy account": "E-mail address of your inexogy account",
+    "The e-mail address you use to log in to the inexogy portal": "The e-mail address you use to log in to the inexogy portal",
+    "Password of your inexogy account": "Password of your inexogy account",
+    "Test connection": "Test connection",
+    "Connection works, meters found: %s": "Connection works, meters found: %s",
+    "Connection works with Basic Auth (fallback), meters found: %s": "Connection works with Basic Auth (fallback), meters found: %s",
+    "Enter e-mail address and password first": "Enter e-mail address and password first",
+    "Access denied: check the e-mail address and password of your inexogy account": "Access denied: check the e-mail address and password of your inexogy account",
+    "Too many requests (HTTP 429): inexogy allows one connection per IP address, try again in a minute": "Too many requests (HTTP 429): inexogy allows one connection per IP address, try again in a minute",
+    "inexogy did not answer within 15 seconds": "inexogy did not answer within 15 seconds",
+    "inexogy answered with an error: %s": "inexogy answered with an error: %s",
+    "inexogy sent an answer the adapter cannot read: %s": "inexogy sent an answer the adapter cannot read: %s",
+    "inexogy cannot be reached (network or DNS): %s": "inexogy cannot be reached (network or DNS): %s",
+    "The test uses the values entered above, even before you save. The instance must be running.": "The test uses the values entered above, even before you save. The instance must be running.",
+    "Polling": "Polling",
     "Seconds between data polling": "Seconds between data polling",
-    "Username": "Username",
-    "Your Discovergy Username": "Your Discovergy Username",
-    "discovergy adapter settings": "Adapter settings for discovergy",
-    "intervall": "Refresh intervall in second"
+    "1 to 1800 seconds. An empty or invalid value is replaced by 30 seconds.": "1 to 1800 seconds. An empty or invalid value is replaced by 30 seconds.",
+    "inexogy allows one connection per IP address. Use one instance per inexogy account.": "inexogy allows one connection per IP address. Use one instance per inexogy account."
 }

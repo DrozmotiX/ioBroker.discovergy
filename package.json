@@ -47,8 +47,9 @@
     "lint": "eslint -c eslint.config.mjs .",
     "release": "release-script --all --branchPattern '*'",
     "release-dry": "release-script --all --dry",
-    "translate": "translate-adapter",
-    "build": "build-adapter"
+    "translate": "translate-adapter && translate-adapter translate -a src-admin/src",
+    "build": "build-adapter",
+    "build:admin": "npm --prefix src-admin ci && npm --prefix src-admin run build"
   },
   "bugs": {
     "url": "https://github.com/DrozmotiX/ioBroker.discovergy/issues"

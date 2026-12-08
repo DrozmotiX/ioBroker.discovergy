@@ -1,8 +1,23 @@
 {
-    "Password": "Kennwort",
+    "1 to 1800 seconds. An empty or invalid value is replaced by 30 seconds.": "1 bis 1800 Sekunden. Ein leerer oder ungültiger Wert wird durch 30 Sekunden ersetzt.",
+    "Access denied: check the e-mail address and password of your inexogy account": "Zugriff verweigert: Prüfe E-Mail-Adresse und Passwort deines inexogy-Kontos",
+    "Account and polling": "Konto und Abfrage",
+    "Connection works with Basic Auth (fallback), meters found: %s": "Verbindung klappt mit Basic Auth (Rückfall), gefundene Zähler: %s",
+    "Connection works, meters found: %s": "Verbindung klappt, gefundene Zähler: %s",
+    "E-mail address of your inexogy account": "E-Mail-Adresse deines inexogy-Kontos",
+    "Enter e-mail address and password first": "Trage zuerst E-Mail-Adresse und Passwort ein",
+    "Overview": "Übersicht",
+    "Password of your inexogy account": "Passwort deines inexogy-Kontos",
+    "Polling": "Abfrage",
     "Seconds between data polling": "Sekunden zwischen den Datenabfragen",
-    "Username": "Benutzername",
-    "Your Discovergy Username": "Ihr Discovergy-Benutzername",
-    "discovergy adapter settings": "Adaptereinstellungen für discovergy",
-    "intervall": "Aktualisierungsintervall in Sekunde"
+    "Test connection": "Verbindung testen",
+    "The e-mail address you use to log in to the inexogy portal": "Die E-Mail-Adresse, mit der du dich im inexogy-Portal anmeldest",
+    "The test uses the values entered above, even before you save. The instance must be running.": "Der Test nutzt die Werte oben, auch bevor du speicherst. Die Instanz muss laufen.",
+    "Too many requests (HTTP 429): inexogy allows one connection per IP address, try again in a minute": "Zu viele Anfragen (HTTP 429): inexogy erlaubt eine Verbindung je IP-Adresse, versuche es in einer Minute noch einmal",
+    "inexogy account": "inexogy-Konto",
+    "inexogy allows one connection per IP address. Use one instance per inexogy account.": "inexogy erlaubt eine Verbindung je IP-Adresse. Nutze eine Instanz je inexogy-Konto.",
+    "inexogy answered with an error: %s": "inexogy hat mit einem Fehler geantwortet: %s",
+    "inexogy cannot be reached (network or DNS): %s": "inexogy ist nicht erreichbar (Netzwerk oder DNS): %s",
+    "inexogy did not answer within 15 seconds": "inexogy hat nicht innerhalb von 15 Sekunden geantwortet",
+    "inexogy sent an answer the adapter cannot read: %s": "inexogy hat eine Antwort geschickt, die der Adapter nicht lesen kann: %s"
 }

@@ -50,7 +50,7 @@ The test implements proper password encryption using ioBroker's encryption algor
 
 The test runs automatically as part of the CI pipeline:
 - Runs separately from other tests on `ubuntu-22.04`
-- Uses Node.js 20.x
+- Uses Node.js 24.x
 - Successfully validates full API connectivity and meter initialization
 - Required to pass for complete validation
 
