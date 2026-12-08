@@ -27,7 +27,10 @@ Use one instance per inexogy account. inexogy allows only one concurrent connect
 
 ## Documentation
 
-A detailed user documentation (German first, English afterwards) is in preparation in the [`docs`](docs/) folder.
+The full user documentation covers setup, states, log messages, troubleshooting and recipes (consumption, VIS, scripts, zero export):
+
+- [Deutsch](docs/de/README.md)
+- [English](docs/en/README.md)
 
 ## Unknown values
 
