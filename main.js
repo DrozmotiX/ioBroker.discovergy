@@ -62,7 +62,7 @@ class Discovergy extends utils.Adapter {
     async onReady() {
         // Load user settings
         settings.Username = String(this.config.Username || '').trim();
-        settings.Password = String(this.config.Password || '').trim();
+        settings.Password = String(this.config.Password || '');
         const interval = helpers.validateInterval(this.config.intervall);
         if (!interval.valid) {
             this.log.warn(
@@ -697,7 +697,7 @@ class Discovergy extends utils.Adapter {
      */
     async testConnection(message) {
         const username = String(message.Username || '').trim();
-        const password = String(message.Password || '').trim();
+        const password = String(message.Password || '');
         if (!username || !password) {
             return { error: 'missing' };
         }

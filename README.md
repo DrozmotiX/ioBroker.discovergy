@@ -13,7 +13,7 @@ Reads the live values of your inexogy (formerly Discovergy) smart meters into io
 ## Requirements
 
 - An inexogy account with at least one meter
-- js-controller 6.0.11 or newer, Admin 7.8.23 or newer, Node.js 22 or newer
+- js-controller 6.0.11 or newer, Admin 8.0.0 or newer, Node.js 22 or newer
 
 ## Setup
 
@@ -21,13 +21,18 @@ Reads the live values of your inexogy (formerly Discovergy) smart meters into io
 2. In the instance settings, enter the **e-mail address and password of your inexogy account** (the same as for the inexogy web portal).
 3. Choose the polling interval in seconds (default 30, 1 to 1800).
 
+No meter yet? You can test the adapter with the public inexogy demo account, see [Can I test the adapter with the demo account?](docs/en/01.erste-schritte/01.installation-und-einrichtung.md#test-adapter-own-meter-using).
+
 The adapter creates one folder per meter (named after the serial number) with its values and an `info` channel with the meter details.
 
 Use one instance per inexogy account. inexogy allows only one concurrent connection per public IP address, several instances or other API clients behind the same IP can cause "too many requests" errors.
 
 ## Documentation
 
-A detailed user documentation (German first, English afterwards) is in preparation in the [`docs`](docs/) folder.
+The full user documentation covers setup, states, log messages, troubleshooting and recipes (consumption, VIS, scripts, zero export):
+
+- [Deutsch](docs/de/README.md)
+- [English](docs/en/README.md)
 
 ## Unknown values
 
@@ -51,7 +56,7 @@ If you like my work, please feel free to provide a personal donation
 -->
 ### __WORK IN PROGRESS__
 * (DutchmanNL) **FIXED**: README updated: inexogy API link, requirements, setup with the inexogy e-mail address, Travis badge removed ([#427](https://github.com/DrozmotiX/ioBroker.discovergy/issues/427))
-* (DutchmanNL) **FIXED**: Missing e-mail address or password now stops the instance with a clear message; spaces around the credentials are removed ([#430](https://github.com/DrozmotiX/ioBroker.discovergy/issues/430))
+* (DutchmanNL) **FIXED**: Missing e-mail address or password now stops the instance with a clear message; spaces around the e-mail address are removed, the password is used exactly as entered ([#430](https://github.com/DrozmotiX/ioBroker.discovergy/issues/430))
 * (DutchmanNL) **FIXED**: An empty, 0 or invalid polling interval no longer causes continuous polling, 30 seconds are used instead ([#424](https://github.com/DrozmotiX/ioBroker.discovergy/issues/424))
 * (DutchmanNL) **FIXED**: `timestamp` is written once per poll instead of twice ([#429](https://github.com/DrozmotiX/ioBroker.discovergy/issues/429))
 * (DutchmanNL) **FIXED**: API requests time out after 15 seconds with a log line instead of blocking the polling for minutes ([#423](https://github.com/DrozmotiX/ioBroker.discovergy/issues/423))
