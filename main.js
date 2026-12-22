@@ -89,11 +89,7 @@ class Discovergy extends utils.Adapter {
                 'E-mail address or password of your inexogy account missing in the instance settings, adapter stopped',
             );
             const exitCode = (utils.EXIT_CODES && utils.EXIT_CODES.ADAPTER_REQUESTED_TERMINATION) || 11;
-            if (typeof this.terminate === 'function') {
-                this.terminate('credentials missing', exitCode);
-            } else {
-                process.exit(exitCode);
-            }
+            this.terminate('credentials missing', exitCode);
         }
     }
 
