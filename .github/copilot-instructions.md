@@ -551,7 +551,7 @@ it("Should connect to API with demo credentials", async () => {
 - **Testing**: Mocha + Chai + Sinon with @iobroker/testing framework
 - **Linting**: ESLint v7.32.0
 - **Build System**: Gulp for internationalization tasks
-- **CI/CD**: GitHub Actions (test on Ubuntu, Windows, macOS)
+- **CI/CD**: GitHub Actions (test on Ubuntu, Windows)
 
 ## Common Tasks
 
@@ -592,7 +592,7 @@ it("Should connect to API with demo credentials", async () => {
 4. Run `npm run test:integration` to test adapter startup (45 seconds)
 5. Test functionality with demo credentials if API changes made
 6. **ALWAYS** update README.md with user-friendly description of changes under `### __WORK IN PROGRESS__` section
-7. Commit changes (CI will run full test matrix on Node 20.x/22.x across Ubuntu/Windows/macOS)
+7. Commit changes (CI will run full test matrix on Node 20.x/22.x across Ubuntu/Windows)
 
 ## README Updates
 
