@@ -1,5 +1,5 @@
 // Copy the built custom components to admin/custom (loaded by admin/jsonConfig.json)
-import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 const target = '../admin/custom';
 if (existsSync(target)) {
@@ -8,7 +8,10 @@ if (existsSync(target)) {
 mkdirSync(`${target}/i18n`, { recursive: true });
 cpSync('build/customComponents.js', `${target}/customComponents.js`);
 // Admin >= 8.3 reads the manifest next to the entry to check the GUI API generation
-cpSync('build/mf-manifest.json', `${target}/mf-manifest.json`);
+// The order of the shared modules changes between builds, sort them so that the same sources give the same file
+const manifest = JSON.parse(readFileSync('build/mf-manifest.json', 'utf8'));
+manifest.shared?.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+writeFileSync(`${target}/mf-manifest.json`, JSON.stringify(manifest));
 if (existsSync('build/assets')) {
     cpSync('build/assets', `${target}/assets`, { recursive: true });
 }
