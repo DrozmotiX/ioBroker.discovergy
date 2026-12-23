@@ -55,6 +55,9 @@ If you like my work, please feel free to provide a personal donation
     ### __WORK IN PROGRESS__
 -->
 ### __WORK IN PROGRESS__
+* (DutchmanNL) **BREAKING**: The adapter now requires Admin 8.0.0 or newer ([#443](https://github.com/DrozmotiX/ioBroker.discovergy/pull/443))
+* (DutchmanNL) **NEW**: Settings page rebuilt with the tabs "Overview" (all meters with their current values) and "Account and polling" with a connection test ([#443](https://github.com/DrozmotiX/ioBroker.discovergy/pull/443))
+* (DutchmanNL) **NEW**: User documentation in German and English ([#445](https://github.com/DrozmotiX/ioBroker.discovergy/pull/445))
 * (DutchmanNL) **FIXED**: README updated: inexogy API link, requirements, setup with the inexogy e-mail address, Travis badge removed ([#427](https://github.com/DrozmotiX/ioBroker.discovergy/issues/427))
 * (DutchmanNL) **FIXED**: Missing e-mail address or password now stops the instance with a clear message; spaces around the e-mail address are removed, the password is used exactly as entered ([#430](https://github.com/DrozmotiX/ioBroker.discovergy/issues/430))
 * (DutchmanNL) **FIXED**: An empty, 0 or invalid polling interval no longer causes continuous polling, 30 seconds are used instead ([#424](https://github.com/DrozmotiX/ioBroker.discovergy/issues/424))
