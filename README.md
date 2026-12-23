@@ -10,6 +10,10 @@
 
 Reads the live values of your inexogy (formerly Discovergy) smart meters into ioBroker: meter readings for consumption and feed-in, power, voltage, current and more, polled from the [inexogy API](https://api.inexogy.com/docs/).
 
+## Sentry
+
+**This adapter uses Sentry libraries to automatically report exceptions and code errors to the developers.** For more details and for information how to disable the error reporting see [Sentry-Plugin Documentation](https://github.com/ioBroker/plugin-sentry#plugin-sentry)!
+
 ## Requirements
 
 - An inexogy account with at least one meter
@@ -37,10 +41,6 @@ The full user documentation covers setup, states, log messages, troubleshooting 
 ## Unknown values
 
 inexogy adds new fields from time to time. If the log shows a warning about an unknown field, the adapter still works. Please open an [issue](https://github.com/DrozmotiX/ioBroker.discovergy/issues) with the field name and the value from the log so the field can get a proper name, unit and factor.
-
-## Sentry
-
-**This adapter uses Sentry libraries to automatically report exceptions and code errors to the developers.** For more details and for information how to disable the error reporting see [Sentry-Plugin Documentation](https://github.com/ioBroker/plugin-sentry#plugin-sentry)!
 
 ## Support me
 
@@ -76,7 +76,7 @@ If you like my work, please feel free to provide a personal donation
 * (DutchmanNL) **NEW**: Meters without measurement for more than 30 days are no longer polled (no more error lines for removed meters), new state `info.outdated` marks them and meter folders that are no longer in your account; nothing is deleted automatically ([#440](https://github.com/DrozmotiX/ioBroker.discovergy/issues/440))
 * (DutchmanNL) **ENHANCED**: Login via OAuth 2 access token as defined in the inexogy API instead of sending e-mail and password with every request (Basic Auth); if the inexogy login server is not reachable, Basic Auth is used as fallback. The settings stay the same ([#437](https://github.com/DrozmotiX/ioBroker.discovergy/issues/437))
 * (DutchmanNL) **FIXED**: Admin: the login fields are labelled "E-mail address / Password of your inexogy account", wrong translations of the password label in 7 languages fixed, unused translations removed; news of 0.5.12 link #84 instead of #215 ([#431](https://github.com/DrozmotiX/ioBroker.discovergy/issues/431))
-* (DutchmanNL) Maintenance: admin translations use the short i18n format (`admin/i18n/{lang}.json`), updated @iobroker/testing to 6.3.2, added contact email to the README copyright line ([#397](https://github.com/DrozmotiX/ioBroker.discovergy/issues/397))
+* (DutchmanNL) Maintenance: admin translations use the short i18n format (`admin/i18n/{lang}.json`), updated @iobroker/testing to 6.3.4, added contact email to the README copyright line, removed `process.exit()` (compact mode), moved the Sentry notice up in the README, completed the Chinese admin texts, Dependabot also checks `src-admin` ([#397](https://github.com/DrozmotiX/ioBroker.discovergy/issues/397))
 
 ### 0.8.0 (2026-11-14)
 * (DutchmanNL) **BREAKING**: The adapter now requires Node.js 22 and Admin 7.8.23 or newer
