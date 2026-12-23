@@ -14,7 +14,7 @@
     "The e-mail address you use to log in to the inexogy portal": "L'indirizzo e-mail che utilizzi per accedere al portale inexogy",
     "The test uses the values entered above, even before you save. The instance must be running.": "Il test utilizza i valori immessi sopra, anche prima del salvataggio. L'istanza deve essere in esecuzione.",
     "Too many requests (HTTP 429): inexogy allows one connection per IP address, try again in a minute": "Troppe richieste (HTTP 429): inexogy consente una connessione per indirizzo IP, riprova tra un minuto",
-    "inexogy account": "conto dell'inesogia",
+    "inexogy account": "account inexogy",
     "inexogy allows one connection per IP address. Use one instance per inexogy account.": "inexogy consente una connessione per indirizzo IP. Utilizza un'istanza per account inexogy.",
     "inexogy answered with an error: %s": "inexogy ha risposto con un errore: %s",
     "inexogy cannot be reached (network or DNS): %s": "impossibile raggiungere inexogy (rete o DNS): %s",

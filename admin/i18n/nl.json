@@ -1,7 +1,7 @@
 {
     "1 to 1800 seconds. An empty or invalid value is replaced by 30 seconds.": "1 tot 1800 seconden. Een lege of ongeldige waarde wordt vervangen door 30 seconden.",
     "Access denied: check the e-mail address and password of your inexogy account": "Toegang geweigerd: controleer het e-mailadres en wachtwoord van uw inexogy-account",
-    "Account and polling": "Account en opiniepeiling",
+    "Account and polling": "Account en polling",
     "Connection works with Basic Auth (fallback), meters found: %s": "Verbinding werkt met Basic Auth (fallback), meters gevonden: %s",
     "Connection works, meters found: %s": "Verbinding werkt, meters gevonden: %s",
     "E-mail address of your inexogy account": "E-mailadres van je inexogy-account",
