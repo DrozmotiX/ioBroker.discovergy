@@ -106,7 +106,7 @@
       "es": "Discovergy",
       "pl": "Discovergy",
       "uk": "Discovergy",
-      "zh-cn": "发现"
+      "zh-cn": "Discovergy"
     },
     "desc": {
       "en": "This adapter allows Discovergy users to synchronize all their measurements to ioBroker",
