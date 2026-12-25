@@ -54,7 +54,7 @@ If you like my work, please feel free to provide a personal donation
     Placeholder for the next version (at the beginning of the line):
     ### __WORK IN PROGRESS__
 -->
-### __WORK IN PROGRESS__
+### 0.9.0 (2026-12-25)
 * (DutchmanNL) **BREAKING**: The adapter now requires Admin 8.0.0 or newer ([#443](https://github.com/DrozmotiX/ioBroker.discovergy/pull/443))
 * (DutchmanNL) **NEW**: Settings page rebuilt with the tabs "Overview" (all meters with their current values) and "Account and polling" with a connection test ([#443](https://github.com/DrozmotiX/ioBroker.discovergy/pull/443))
 * (DutchmanNL) **NEW**: User documentation in German and English ([#445](https://github.com/DrozmotiX/ioBroker.discovergy/pull/445))
@@ -99,9 +99,6 @@ If you like my work, please feel free to provide a personal donation
 
 ### 0.5.13 (2023-10-31)
 * (sbeh) Support more characters in login credentials fixes #117, #227
-
-### 0.5.12 (2023-10-29)
-* (DutchmanNL) Ignore meters not providing any data (like removed devices) fixes #84
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 

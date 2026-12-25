@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "discovergy",
-    "version": "0.8.0",
+    "version": "0.9.0",
     "news": {
       "0.9.0": {
         "en": "**BREAKING**: Admin 8.0.0 or newer is required. The settings page was rebuilt, with a meter overview and a connection test\n**BREAKING**: kWh values now use the scaling factor of each meter. For meters with a different factor (e.g. transformer meters) the readings jump once, check SourceAnalytix and history\n**NEW**: State `Power` with sign: consumption positive, feed-in negative\n**NEW**: Meters without data for more than 30 days are no longer polled and are marked with `info.outdated`\n**ENHANCED**: Login via OAuth 2, unknown API fields are stored as raw values\n**FIXED**: Automatic retry after connection problems, clearer error messages, RLM meters are read, your changes to objects are kept",
@@ -93,19 +93,6 @@
         "pl": "Poprawa sterowania errorem w przypadkach przetwarzania danych nie powiodła się\n#214 #215 #200 #219 #220 #229 #235 #237 #237 #238",
         "uk": "Обробка помилок у випадках обробки даних не вдається\nВиправлення #214 #215 #200 #219 #220 #224 #229 #235 #237 #238 #506 #507",
         "zh-cn": "在数据处理方面改进的处理工作失败\n编号:214 #215"
-      },
-      "0.5.8": {
-        "en": "Minor dependency & configuration updates, stable release candidate",
-        "de": "Kleinere Abhängigkeits- und Konfigurationsupdates, stabiler Release-Kandidat",
-        "ru": "Незначительные обновления зависимостей и конфигурации, стабильный релиз-кандидат",
-        "pt": "Dependência secundária e atualizações de configuração, candidato a lançamento estável",
-        "nl": "Kleine afhankelijkheid en configuratie-updates, stabiele release-kandidaat",
-        "fr": "Mises à jour mineures des dépendances et de la configuration, version candidate stable",
-        "it": "Dipendenze minori e aggiornamenti di configurazione, candidato al rilascio stabile",
-        "es": "Actualizaciones menores de dependencia y configuración, candidata a versión estable",
-        "pl": "Drobne aktualizacje zależności i konfiguracji, stabilny kandydat do wydania",
-        "uk": "Незначні оновлення залежностей і конфігурації, стабільний кандидат на випуск",
-        "zh-cn": "次要依赖和配置更新，稳定的候选版本"
       }
     },
     "titleLang": {

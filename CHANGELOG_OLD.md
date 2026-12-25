@@ -1,4 +1,7 @@
 # Older changes
+## 0.5.12 (2023-10-29)
+* (DutchmanNL) Ignore meters not providing any data (like removed devices) fixes #84
+
 ## 0.5.11 (2023-10-27) - Bugfixes
 * (DutchmanNL) Error handling improved in cases data processing fails
 * (DutchmanNL) Fixes #214 #215 #200 #219 #220 #224 #229 #235 #236 #237 #238 #506 #507
